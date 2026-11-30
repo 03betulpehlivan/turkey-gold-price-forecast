@@ -1,8 +1,10 @@
 # Gram Altın Fiyat Aralığı Tahmini
 
-**Ara rapor — 31 Ekim 2026**
+**Ara rapor — 30 Kasım 2026** (ilk sürüm: 31 Ekim 2026)
 
 Fatma Betül Pehlivan · Selçuk Üniversitesi Bilgisayar Mühendisliği · github.com/03betulpehlivan/turkey-gold-price-forecast
+
+Canlı site: https://03betulpehlivan.github.io/turkey-gold-price-forecast/
 
 ---
 
@@ -21,6 +23,14 @@ Gerçek bir örnek:
 1. **Tahminler söylediği kadar tutuyor.** Sistem, hiç görmediği 2023–2026 döneminde (yaklaşık 940 işlem günü) "%95" dediği aralıkların **%94,7 – %96,2'sinde** haklı çıktı.
 2. **Basit yöntemden daha faydalı.** Aynı "%80" iddiasıyla, basit bir yöntemin verdiği aralıktan **%25 – %29 daha dar** aralıklar veriyor. Bu fark tesadüf değil.
 3. **Fiyatın yönü tahmin edilemiyor.** "Yarın altın yükselecek mi?" sorusunda hiçbir model yazı-turadan iyi olmadı. Bu yüzden sistem yön değil, **aralık** tahmin ediyor.
+
+**31 Ekim'deki ilk ara rapordan bu yana:**
+
+- **Sistem tamamen buluta taşındı (14 Kasım).** Tahmin kaydı artık bilgisayarda değil, GitHub Actions'ta her iş günü kendiliğinden alınıyor. Buluta geçişten sonra (16–27 Kasım) tek bir iş günü bile kaçmadı; önceki bilgisayar döneminde 6 iş günü kayıt alınamamıştı (bölüm 11 ve 13).
+- **Herkese açık canlı site.** Arayüz GitHub Pages'te yayında ve her iş günü kendiliğinden güncelleniyor.
+- **İleriye dönük karne büyüdü.** 27 Kasım itibarıyla 51 tahmin puanlandı. %95 aralık hedefe yakın (48/51); %80 aralık ise hedefin belirgin altında (31/51). Iskalamaların çoğu Kasım'daki iki sert harekette toplandı (bölüm 11).
+- **Güvenilirlik önlemleri.** GitHub gecikmelerine karşı günde 11 deneme, kayıt kaçarsa e-posta gönderen bekçi, TCMB kesintilerine dayanıklılık ve yalnızca gerçek sorunlarda gelen uyarılar (bölüm 13).
+- **Literatür taraması** proje raporuna eklendi (9 Kasım).
 
 ## 2. Temel kavramlar
 
@@ -77,7 +87,7 @@ Dört adım:
 3. **Aralığa çevirir.** Tipik hareketi aralığın ortasının iki yanına koyar: %80 aralık için yaklaşık **1,1 katı**, %95 aralık için yaklaşık **2 katı**. Altında büyük sıçramalar, normal dağılımın beklediğinden daha sık olur; model bu katsayıları her ay geçmiş veriden yeniden hesaplar.
 4. **Gerçekle karşılaştırır.** Gün bitince gerçek kapanış fiyatı aralığın içinde mi diye bakılır.
 
-Bugünkü örnek: 30 Ekim kapanışı 6.350 TL. Bir sonraki işlem günü (2 Kasım) için %80 aralık **6.277 – 6.469 TL**, yani ortadan iki yana yaklaşık ±96 TL.
+Güncel bir örnek: 27 Kasım kapanışı 6.085 TL. Bir sonraki işlem günü (30 Kasım) için %80 aralık **5.986 – 6.188 TL**, yani ortadan iki yana yaklaşık ±101 TL.
 
 Web arayüzünde bu adımlar bugünün gerçek sayılarıyla animasyon olarak gösteriliyor. Aşağıdaki görüntü 3. adım: önce %80 aralık konuyor, sonra daha emin olmak için %95 aralığa genişliyor.
 
@@ -147,6 +157,8 @@ Kazanan modeller 2023–2026'da şu sonuçları verdi:
 | 5 gün sonra | **%96,2** | %84,0 | %10,0 daha iyi (p = 0,0018) | 940 |
 
 "Daha iyi" oranı, bölüm 6'daki puana göre hesaplandı. p değeri, farkın tesadüfen çıkma olasılığıdır; üç ufukta da 0,01'in altında, yani fark tesadüf değil.
+
+*Not: Bu tablodaki p değerlerinde Harvey–Leybourne–Newbold küçük örnek düzeltmesi 1 günlük ufka göre uygulanmıştır. Düzeltme her ufka kendi uzunluğuyla uygulandığında 1 ve 3 günde p değişmiyor, 5 günde 0,0018'den 0,0019'a çıkıyor; sonuç değişmiyor. Kodun ve sitenin bu düzeltmeyle güncellenmesi sırada.*
 
 Kullanıcı için anlamı şu grafikte:
 
@@ -254,21 +266,34 @@ Olumsuz sonuçları da raporluyorum, çünkü neyin işe yaramadığını bilmek
 
 ## 11. İleriye dönük karne
 
-Yukarıdaki sonuçlar geriye dönük hesaplandı: her gün için model yalnızca o güne kadarki fiyatları gördü, ama hesap sonradan yapıldı. Daha güçlü bir kanıt için sistem **21 Ekim 2026'dan beri her sabah** 1, 3 ve 5 günlük aralıklarını, gerçek fiyat belli olmadan önce değiştirilemez biçimde kaydediyor. Fiyat gelince kayıt kendiliğinden puanlanıyor.
+Yukarıdaki sonuçlar geriye dönük hesaplandı: her gün için model yalnızca o güne kadarki fiyatları gördü, ama hesap sonradan yapıldı. Daha güçlü bir kanıt için sistem **21 Ekim 2026'dan beri her iş günü** 1, 3 ve 5 günlük aralıklarını, gerçek fiyat belli olmadan önce değiştirilemez biçimde kaydediyor. Fiyat yayımlanınca kayıt kendiliğinden puanlanıyor. Kayıtlar `research/tool/canli_aralik_log.csv` dosyasında; her satırın bir parmak izi (özet değeri) var ve bir satır sonradan değiştirilirse denetim bunu yakalıyor.
 
-30 Ekim kapanışı itibarıyla:
+![İleriye dönük karne](figures/canli_karne.png)
 
-| Tahmin | Sonuçlanan | %80 aralık tuttu | %95 aralık tuttu |
+27 Kasım kapanışı itibarıyla 20 iş günü için 60 tahmin kaydedildi; hedef günü gelmiş 51'i puanlandı (kalan 9'u hedef günlerini bekliyor):
+
+| Tahmin | Puanlanan | %80 aralık tuttu | %95 aralık tuttu |
 | --- | --- | --- | --- |
-| 1 gün sonra | 4 | 3 | 4 |
-| 3 gün sonra | 2 | 1 | 2 |
-| 5 gün sonra | 1 | 0 | 1 |
+| 1 gün sonra | 19 | 14 | 17 |
+| 3 gün sonra | 17 | 9 | 16 |
+| 5 gün sonra | 15 | 8 | 15 |
+| **Toplam** | **51** | **31 (%61)** | **48 (%94)** |
 
-Bu sayılar yorum yapmak için henüz çok az; karne birkaç ay içinde anlam kazanacak.
+**Değerlendirme.** %95 aralık hedefe yakın. %80 aralık ise hedefin belirgin altında, yani şimdilik söylediğinden dar. Iskalamaların çoğu iki sert harekette toplandı: 4 Kasım'da kapanış bir günde %3,3 yükseldi (6.305 TL'den 6.516 TL'ye); Kasım ortasında ise 10 Kasım'daki 6.578 TL'den 20 Kasım'daki 6.010 TL'ye indi (yaklaşık %8,6).
+
+Bu sonucu yorumlarken üç şeye dikkat etmek gerekiyor:
+
+- **Örneklem küçük:** 51 tahmin, yaklaşık bir aylık piyasa.
+- **Tahminler birbirinden bağımsız değil:** 3 ve 5 günlük tahminler aynı günleri paylaştığı için tek bir sert hareket birkaç ıskalamaya yol açıyor.
+- **Zayıf nokta tanıdık:** sınav döneminde de sistemi en çok ani şoklar zorlamıştı (bölüm 8).
+
+Yine de bu tablo, sistemin ani hareketlere daha hızlı uyum sağlaması gerektiğini gösteriyor; bu, sonraki aşamanın ana konularından biri (bölüm 15). Sağlıklı bir değerlendirme için en az 200 işlem günü hedefleniyor. Güncel karne her iş günü canlı sitede yenileniyor.
+
+**Kayıt sürekliliği.** Bilgisayar döneminde (21 Ekim – 13 Kasım) 6 iş günü kayıt alınamadı: 22 ve 30 Ekim; 2, 4, 11 ve 13 Kasım. Kural gereği kaçan kayıtlar sonradan eklenmedi. Sistem 14 Kasım'da buluta taşındıktan sonra 16–27 Kasım arasında her iş günü kayıt alındı.
 
 ## 12. Kullanıcı ne görüyor?
 
-Sistemin bir web arayüzü var. Teknik bilgisi olmayan bir kullanıcının anlayabilmesi için her kavram sade bir dille ve animasyonlarla anlatılıyor:
+Sistemin bir web arayüzü var; 14 Kasım'dan beri herkese açık bir site olarak da yayında ve her iş günü kendiliğinden güncelleniyor: https://03betulpehlivan.github.io/turkey-gold-price-forecast/. Teknik bilgisi olmayan bir kullanıcının anlayabilmesi için her kavram sade bir dille ve animasyonlarla anlatılıyor:
 
 1. **Bugünkü tahmin:** "1, 3, 5 gün sonra" ve "%80 / %95" düğmeleri. Fiyat cetveli üzerindeki aralık, düğmeye basınca animasyonla genişliyor ya da daralıyor. Altında sade bir cümle: "10 benzer günün yaklaşık 8'inde fiyat bu aralıkta kalır."
 2. **Aralık ne demek?** Hava durumu benzetmesi, 10 ve 100 noktalık animasyonlar, sakin ve çalkantılı yıl karşılaştırması, "Aralık çok geniş değil mi?" sorusunun cevabı.
@@ -279,7 +304,15 @@ Sistemin bir web arayüzü var. Teknik bilgisi olmayan bir kullanıcının anlay
 7. **Veri ve incelemeler**, **denenenler** ve **sözlük**.
 8. "Bu bir yatırım tavsiyesi değil, istatistiksel bir risk aralığıdır" notu.
 
-**Ana ekran (bugünkü tahmin):**
+**Canlı sitenin ana ekranı (27 Kasım kapanışından sonraki tahmin):**
+
+![Canlı sitenin ana ekranı](figures/site_tahmin.png)
+
+**Tahminler tuttu mu? (canlı site):**
+
+![Tahminler tuttu mu?](figures/site_tuttu.png)
+
+**Ana ekran (yerel arayüz):**
 
 ![Ana ekran](figures/ana_ekran.png)
 
@@ -290,25 +323,46 @@ Sistemin bir web arayüzü var. Teknik bilgisi olmayan bir kullanıcının anlay
 ## 13. Sistemin teknik yapısı (kısaca)
 
 - **Veri:** fiziki gram altın kapanışları TCMB EVDS'den, ons ve kur fiyatları Yahoo Finance'tan.
-- **Otomatik çalışma:** bilgisayar her iş günü 12:30'da kendiliğinden yeni veriyi indiriyor, tahmini kaydediyor ve sonuçları GitHub'a gönderiyor. Bilgisayar geç açılırsa görev açılışta çalışıyor (14:00'e kadar).
-- **Veritabanı ve arayüz:** Microsoft SQL Server, FastAPI ile yazılmış bir REST API ve web arayüzü.
-- **Güvenilirlik:** 700'den fazla otomatik test; kayıtların değiştirilmediğini her gün kontrol eden bir denetim; görev çalışmazsa e-posta gönderen bir bekçi.
+- **Otomatik çalışma (bulutta):** tahmin kaydı, puanlama ve site yayını 14 Kasım'dan beri GitHub Actions'ta her iş günü kendiliğinden yapılıyor; bilgisayarın açık olması gerekmiyor. GitHub zamanlanmış görevleri saatlerce geciktirebildiği için görev her iş günü 11 kez deneniyor. Günün kaydı alındıktan sonraki denemeler TCMB'ye hiç bağlanmıyor. TCMB o an yanıt vermezse deneme hata vermeden bitiyor ve sonraki deneme kaydı alıyor. Günün son denemesinde bekçi, önceki işlem gününün kaydı yoksa e-posta gönderiyor.
+- **Veritabanı ve arayüz:** isteğe bağlı Microsoft SQL Server, FastAPI ile yazılmış bir REST API ve web arayüzü; herkese açık site GitHub Pages'te.
+- **Güvenilirlik:** 700'den fazla otomatik test; kayıtların ve kilitli model kodlarının değişmediğini her gün kontrol eden bütünlük denetimi; haftalık güvenlik taraması; sürümleri sabitlenmiş GitHub Actions adımları.
+
+Günlük döngü:
+
+```mermaid
+flowchart TD
+    S["Hafta içi her gün<br/>11 zamanlanmış deneme"] --> K{"Bugünün kaydı<br/>zaten var mı?"}
+    K -- Evet --> SON{"Günün son<br/>denemesi mi?"}
+    K -- Hayır --> V["TCMB EVDS'den fiyat<br/>en fazla 3 deneme"]
+    V -- "Ulaşılamadı" --> N["Bu deneme kayıtsız biter<br/>sonraki deneme alır"]
+    V -- "Veri geldi" --> R["Tahmin, kayıt ve commit"]
+    R --> W["Site güncellenir"]
+    N --> SON
+    W --> SON
+    SON -- Evet --> B["Bekçi: önceki işlem gününün<br/>kaydı yoksa e-posta gönderir"]
+```
+
+Uyarılar yalnızca gerçek bir sorun olduğunda geliyor: TCMB'nin geçici kesintisi ya da kaydı zaten alınmış bir gün uyarı üretmiyor; gün sonunda kayıt yoksa ya da kayıt, gönderme veya site adımında bir kod hatası olursa e-posta geliyor.
 
 ## 14. Sınırlar
 
 - Fiziki fiyat, Borsa İstanbul'daki toptan fiyattır; kuyumcu fiyatını kapsamaz.
 - Sistem yön tahmin etmez; yalnızca aralık verir.
 - Arife günlerinde fiziki piyasada kapanış oluşmuyor; bu günler veride yok. Ekrandaki hedef tarihler için tatil listesi her yıl güncellenmeli (2027'nin dini bayram tarihleri henüz eklenmedi).
+- GitHub zamanlanmış görevleri geciktirebiliyor ya da atlayabiliyor; bu yüzden günde 11 deneme var. GitHub bir günün bütün denemelerini atlarsa o günün kaydı kaçabilir; bekçi bunu bildirir.
+- İleriye dönük karnede %80 aralık şimdilik hedefin altında (bölüm 11).
 - 2023–2026 sonuçlarını yarışmaya yeni modeller eklerken birkaç kez gördüm. Bu yüzden en temiz kanıt, **ileriye dönük karne** olacak.
 - Araştırma ve eğitim amaçlıdır; yatırım tavsiyesi değildir.
 
 ## 15. Gelecek çalışmalar
 
-1. **İleriye dönük karnenin büyümesi.** Birkaç ay içinde biriken kayıtlarla sistemin gerçek ileriye dönük başarısı ölçülecek.
-2. **TL'ye özgü olay günleri.** Fed günleri bir şey katmadı. TL bazında altın için TCMB faiz kararları ve Türkiye enflasyon verisi daha etkili olabilir.
-3. **Mum grafiği verisi.** Gün içi veriyle (açılış, en yüksek, en düşük) Kronos gibi modeller adil biçimde yeniden sınanabilir.
-4. **Yeni yapay zekâ modelleri.** Chronos-2 ve Google'ın TimesFM modeli aynı yarışmayla denenebilir.
-5. **Kullanıcı özellikleri.** Herkese açık bir web sayfası, hareketli gün bildirimi, çeyrek ve Cumhuriyet altını gibi farklı ürünler.
+1. **İleriye dönük karnenin büyümesi.** En az 200 işlem günlük kayıtla tutma oranları Kupiec ve Christoffersen testleriyle sınanacak.
+2. **TL'ye özgü olay günleri.** Fed günleri bir şey katmadı. TL bazında altın için 2012–2026 dönemine ait TCMB faiz kararı ve Türkiye enflasyon açıklama günlerinden bir olay takvimi oluşturulacak ve bu günlerde aralığı buna göre ayarlayan bir model denenecek.
+3. **Şoka uyum.** Canlı karnedeki ıskalamalar ve 2020 ile 2023 sonuçları, beklenmedik büyük hareketlerden sonra aralığı hızla genişleten ve geçmiş ıskalamalara göre kendini ayarlayan bir yönteme ihtiyaç olduğunu gösteriyor (örneğin uyarlamalı uyumlu çıkarım).
+4. **Adil karşılaştırma.** Yeni yöntemler yalnızca hazırlık döneminde seçilecek ve sınav döneminde mevcut 16 yöntemle karşılaştırılacak; bu karşılaştırma seçimi değiştirmeyecek.
+5. **Kalıcı sunucu.** Web arayüzünün kalıcı bir sunucuya taşınması.
+6. **Mum grafiği verisi ve yeni modeller.** Gün içi veriyle (açılış, en yüksek, en düşük) Kronos gibi modeller adil biçimde yeniden sınanabilir; Chronos-2 ve Google'ın TimesFM modeli aynı yarışmayla denenebilir.
+7. **Kullanıcı özellikleri.** Hareketli gün bildirimi; çeyrek ve Cumhuriyet altını gibi farklı ürünler.
 
 ---
 
@@ -328,6 +382,8 @@ Sistemin bir web arayüzü var. Teknik bilgisi olmayan bir kullanıcının anlay
 | Sınav dönemi | 2023–2026: seçilen modelin hiç görmeden sınandığı yıllar |
 | p değeri | Bir farkın tesadüfen çıkma olasılığı; 0,05'ten küçükse fark tesadüf sayılmaz |
 | İleriye dönük karne | Fiyat belli olmadan önce kaydedilen ve sonra puanlanan gerçek tahminler |
+| Bekçi | Günün son denemesinde kaydı denetleyen, kayıt yoksa e-posta gönderen otomatik görev |
+| GitHub Actions | Sistemin her iş günü bulutta kendiliğinden çalıştığı ortam |
 
 ## Ek B: İlk aşamanın grafikleri
 
