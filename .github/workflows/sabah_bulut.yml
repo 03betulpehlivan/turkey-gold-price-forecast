@@ -10,6 +10,8 @@
 # Gunun kaydi (bilgi gunu = bugun) zaten varsa sonraki denemeler EVDS'ye baglanmaz; yalnizca bekci calisir.
 # EVDS'ye 3 denemede ulasilamazsa bu deneme kayitsiz ama BASARILI biter (gereksiz e-posta yok); sonraki deneme alir.
 # Gun sonunda kayit yine yoksa son denemedeki bekci basarisiz olur ve e-posta gelir (gercek alarm).
+# Istisna: beklenen kapanis TCMB EVDS'de henuz HIC yayimlanmamissa bu gorevin hatasi degildir; bekci sari uyari yazar,
+# e-posta gelmez (kayit kural geregi alinamaz; kacan gun karnede gorunur).
 # Son denemede (13:07) bekci: is gununde onceki islem gununun kaydi yoksa gorev basarisiz olur, GitHub e-posta atar.
 name: sabah-bulut
 
@@ -132,7 +134,7 @@ jobs:
         if: github.event.schedule == '7 10 * * 1-5'
         env:
           PYTHONIOENCODING: utf-8
-        run: python -m src.tool.canli_karne denetle
+        run: python -m src.tool.canli_karne denetle --kaynak-gecikmesi-uyari
 
   yayin:
     # Siteyi GitHub Pages'e yayimlar. Bekci alarm verse de site guncellenir (site, bekciden once paketlenir).

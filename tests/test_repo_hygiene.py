@@ -102,7 +102,7 @@ class TestWorkflowSecurity(unittest.TestCase):
         bekci = text[text.index("- name: Bekci"):]
         son = max(crons, key=lambda mh: (int(mh[1]), int(mh[0])))                         # gunun son denemesi
         self.assertIn(f"if: github.event.schedule == '{son[0]} {son[1]} * * 1-5'", bekci)  # yalnizca son denemede
-        self.assertIn("python -m src.tool.canli_karne denetle", bekci)
+        self.assertIn("python -m src.tool.canli_karne denetle --kaynak-gecikmesi-uyari", bekci)  # TCMB gecikmesi: uyari
         self.assertFalse((ROOT / ".github" / "workflows" / "watchdog.yml").exists())  # eski bilgisayar bekcisi yok
         self.assertLess(text.index("python -m src.tool.site"), text.index("- name: Bekci"))   # alarmda da site
         self.assertIn("path: _site", text)

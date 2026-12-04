@@ -195,6 +195,41 @@ class TestTatilVeBekci(unittest.TestCase):
         ck.kaydet(ufuk("2026-10-27"), now=datetime(2026, 10, 28, 7, 10, tzinfo=timezone.utc), path=self.p)   # arife sabahi
         self.assertTrue(ck.denetle(saat("2026-10-30"), self.p)["ok"])               # bayram sonrasi: yeni kapanis yok
 
+    def test_watchdog_source_delay_is_warning_not_failure(self):
+        """30 Kasim - 2 Aralik 2026: TCMB EVDS'de son tarih gunlerce 27 Kasim kaldi; kayit kural geregi alinamadi.
+        Kapanis TCMB'de yoksa gorevin hatasi degildir: uyari, e-posta yok. Kapanis varken kayit yoksa gercek alarm."""
+        saat = datetime(2026, 12, 2, 10, 10, tzinfo=timezone.utc)                    # 13:10 Istanbul; beklenen 1 Aralik
+        d = ck.denetle(saat, self.p, fiyat_son="2026-11-27")
+        self.assertTrue(d["ok"])
+        self.assertTrue(d["kaynak_gecikmesi"])
+        self.assertIn("2026-12-01", d["neden"])
+        for son in ("2026-12-01", "2026-12-02", None):                                  # TCMB'de var ya da bilinmiyor
+            d = ck.denetle(saat, self.p, fiyat_son=son)
+            self.assertFalse(d["ok"], son)
+            self.assertNotIn("kaynak_gecikmesi", d)
+
+    def test_source_last_date_from_live_file(self):
+        f = Path(self.p).parent / "canli.csv"
+        self.assertIsNone(ck.kaynak_son_tarih(f))                                       # dosya yok: bilinmiyor
+        pd.DataFrame({"Date": ["2026-11-26", "2026-11-27"], "x": [1, 2]}).to_csv(f, index=False)
+        self.assertEqual(ck.kaynak_son_tarih(f), "2026-11-27")
+
+    def test_watchdog_cli_source_delay_exits_zero_with_github_warning(self):
+        gecikme = {"ok": True, "kaynak_gecikmesi": True, "neden": "2026-12-01 kapanisi TCMB EVDS'de henuz yayimlanmamis"}
+        out = io.StringIO()
+        with mock.patch.object(ck, "kaynak_son_tarih", return_value="2026-11-27") as ks, \
+                mock.patch.object(ck, "denetle", return_value=gecikme) as dn, contextlib.redirect_stdout(out):
+            self.assertEqual(ck.main(["denetle", "--kaynak-gecikmesi-uyari"]), 0)
+        ks.assert_called_once()
+        self.assertEqual(dn.call_args.kwargs["fiyat_son"], "2026-11-27")
+        self.assertIn("::warning title=TCMB gecikmesi::", out.getvalue())
+        with mock.patch.object(ck, "kaynak_son_tarih") as ks, \
+                mock.patch.object(ck, "denetle", return_value={"ok": False, "neden": "x"}) as dn, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ck.main(["denetle"]), 1)                                  # bayraksiz: eski davranis
+        ks.assert_not_called()
+        self.assertIsNone(dn.call_args.kwargs["fiyat_son"])
+
     def test_watchdog_cli_exit_codes(self):
         for ok, beklenen in ((True, 0), (False, 1)):
             with mock.patch.object(ck, "denetle", return_value={"ok": ok, "neden": "x"}), \

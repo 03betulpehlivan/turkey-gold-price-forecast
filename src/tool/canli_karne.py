@@ -71,8 +71,23 @@ def beklenen_bilgi_gunu(bugun) -> str:
             return str(t.date())
 
 
-def denetle(now: datetime = None, path: Path = None) -> dict:
-    """Bekci (bulut gorevinin son denemesi): bugun is gunuyse, onceki islem gununun kapanisina ait kayit olmali."""
+def kaynak_son_tarih(path: Path = None):
+    """Bulut gorevinin bu calismada TCMB EVDS'den indirdigi canli fiyat dosyasindaki son tarih; dosya yoksa None."""
+    if path is None:
+        from src.live import physical_forecast as lp
+        path = lp.PHYS_LIVE
+    p = Path(path)
+    if not p.exists():
+        return None
+    d = pd.read_csv(p, usecols=["Date"])
+    return str(pd.to_datetime(d["Date"]).max().date()) if len(d) else None
+
+
+def denetle(now: datetime = None, path: Path = None, fiyat_son: str = None) -> dict:
+    """Bekci (bulut gorevinin son denemesi): bugun is gunuyse, onceki islem gununun kapanisina ait kayit olmali.
+    fiyat_son: TCMB EVDS'deki son tarih (bu calismada indirilen). Beklenen kapanis TCMB'de HENUZ YOKSA kayit kural
+    geregi alinamaz; bu veri kaynagi gecikmesidir, gorevin hatasi degildir: ok=True, kaynak_gecikmesi=True (e-posta yok,
+    yalnizca uyari). Kapanis TCMB'de varken kayit yoksa ya da son tarih bilinmiyorsa gercek sorun sayilir (e-posta)."""
     from src.tool.service import TATILLER
     now = pd.Timestamp(now or datetime.now(timezone.utc))
     now = now if now.tzinfo else now.tz_localize("UTC")
@@ -84,6 +99,10 @@ def denetle(now: datetime = None, path: Path = None) -> dict:
     var = set(tekil(log[dogrula(log)])["bilgi_gunu"]) if len(log) else set()
     if e in var:
         return {"ok": True, "neden": f"{e} kapanisinin kaydi var"}
+    if fiyat_son is not None and fiyat_son < e:
+        return {"ok": True, "kaynak_gecikmesi": True,
+                "neden": f"{e} kapanisi TCMB EVDS'de henuz yayimlanmamis (son tarih {fiyat_son}); kayit kural geregi "
+                         f"alinamadi. Veri kaynagi gecikmesi, gorev hatasi degil."}
     return {"ok": False, "neden": f"{e} kapanisinin kaydi YOK (TCMB verisi gecikmis ya da gorev calismamis olabilir)"}
 
 
@@ -159,6 +178,8 @@ def main(argv=None) -> int:
     ap.add_argument("komut", choices=["kaydet", "karne", "denetle"])
     ap.add_argument("--chronos-zorunlu", action="store_true",
                     help="kaydet: Chronos kurulu degilse ya da yedek model devreye girdiyse kayit yapma (bulut gorevi).")
+    ap.add_argument("--kaynak-gecikmesi-uyari", action="store_true",
+                    help="denetle: beklenen kapanis TCMB EVDS'de henuz yoksa basarisiz olma, uyari yaz (bulut bekcisi).")
     ap.add_argument("--gec-uyari", action="store_true",
                     help="kaydet: 'gec' reddi hata sayilmaz (bulut: guncel fiyat henuz yayimlanmamis olabilir; "
                          "sonraki deneme kaydi alir).")
@@ -178,7 +199,11 @@ def main(argv=None) -> int:
             return 0
         return 0 if r["eklenen"] or r["neden"] in ("bu gunun kaydi zaten var", "hafta sonu") else 1
     if args.komut == "denetle":
-        d = denetle()
+        d = denetle(fiyat_son=kaynak_son_tarih() if args.kaynak_gecikmesi_uyari else None)
+        if d.get("kaynak_gecikmesi"):
+            print("  UYARI: " + d["neden"])
+            print("::warning title=TCMB gecikmesi::" + d["neden"])                   # GitHub'da sari uyari, e-posta yok
+            return 0
         print(("  Sorun yok: " if d["ok"] else "  SORUN: ") + d["neden"])
         return 0 if d["ok"] else 1
     c = karne(k.load_series())
