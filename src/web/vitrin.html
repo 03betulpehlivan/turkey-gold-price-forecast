@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0c10">
 <title>Altın Pusulası · Gram altın yarın ve gelecek hafta</title>
-<meta name="description" content="Gram altının yarın ve gelecek hafta büyük ihtimalle hangi fiyat aralığında olacağı. Her iş günü otomatik güncellenir; tahminlerin ne kadar tuttuğu açıkça gösterilir.">
+<meta name="description" content="Gram altının yarın ve gelecek hafta büyük ihtimalle hangi fiyat aralığında olacağı, her sabah yön ipucu ve altın rehberi. Her iş günü otomatik güncellenir; tahminlerin ne kadar tuttuğu açıkça gösterilir.">
 <link rel="stylesheet" href="static/vitrin.css">
 </head>
 <body>
@@ -19,16 +19,24 @@
     <a class="logo" href="#bugun" aria-label="Altın Pusulası ana sayfa">
       <span class="logo-isaret" aria-hidden="true"></span>Altın Pusulası
     </a>
-    <nav aria-label="Bölümler">
+    <nav aria-label="Bölümler" id="menu">
+      <span class="menu-isik" aria-hidden="true"></span>
       <a href="#bugun">Bugün</a>
-      <a href="#grafik">Fiyat ve tahmin</a>
-      <a href="#hesap">Hesaplayıcı</a>
-      <a href="#karne">Tuttu mu?</a>
-      <a href="#nasil">Nasıl çalışır?</a>
+      <a href="#yon">Yön ipucu</a>
+      <a href="#grafik">Grafik</a>
+      <a href="#hesap">Hesapla</a>
+      <a href="#formul">Fiyat nasıl oluşur?</a>
+      <a href="#karne">Karne</a>
+      <a href="#rehber">Rehber</a>
       <a class="nav-ayrinti" href="analiz.html">Ayrıntılı analiz</a>
     </nav>
   </div>
-  <div class="serit" aria-label="Son günlerin kapanış fiyatları"><div class="serit-ic" id="serit"></div></div>
+  <div class="serit-kap">
+    <div class="kap serit-sira">
+      <span class="serit-baslik"><span class="canli-nokta" aria-hidden="true"></span>Gram altın · kapanışlar</span>
+      <div class="serit" aria-label="Son günlerin kapanış fiyatları"><div class="serit-ic" id="serit"></div></div>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -46,6 +54,7 @@
         <p class="ana-aralik" aria-live="polite"><span id="ana-lo">&nbsp;</span><span class="tire">–</span><span id="ana-hi">&nbsp;</span><span class="tl">TL</span></p>
         <p class="ana-alt" id="ana-alt">&nbsp;</p>
         <div class="cetvel" id="cetvel" role="img" aria-label="Beklenen fiyat aralığı"></div>
+        <a class="yon-ozet" id="yon-ozet" href="#yon" hidden><span class="yon-ozet-ok" aria-hidden="true"></span><span id="yon-ozet-yazi"></span><span class="yon-ozet-git" aria-hidden="true">→</span></a>
       </div>
 
       <div class="kahraman-sag beli">
@@ -75,7 +84,49 @@
         </div>
       </div>
     </div>
-    <a class="asagi" href="#grafik" aria-label="Aşağı kaydır"><span></span></a>
+    <a class="asagi" href="#yon" aria-label="Aşağı kaydır"><span></span></a>
+  </section>
+
+  <section id="yon" class="bolum">
+    <div class="kap">
+      <div class="bolum-bas beli">
+        <div>
+          <p class="bolum-ust">Yön ipucu</p>
+          <h2>Gram altın bugün yükselir mi?</h2>
+          <p class="bolum-alt">Her iş günü sabah, piyasa açılmadan önce, gece dünyada ons ve dolarda olanlara bakıp bir ipucu kaydediyoruz. Kesin bilgi değil, geçmişe dayalı bir olasılıktır.</p>
+        </div>
+      </div>
+      <div class="yon-izgara">
+        <div class="kart cam yon-kart parilti beli" id="yon-kart" data-grup="bekliyor">
+          <p class="kart-etiket" id="yon-tarih">&nbsp;</p>
+          <div class="yon-ana">
+            <div class="yon-ok" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 8 L56 36 H41 V56 H23 V36 H8 Z"/></svg></div>
+            <div>
+              <p class="yon-etiket" id="yon-etiket">&nbsp;</p>
+              <p class="yon-aciklama" id="yon-aciklama">&nbsp;</p>
+            </div>
+          </div>
+          <div class="yon-on" id="yon-on" role="img" aria-label="Geçmişte 10 benzer sabahın kaçında yükseldi"></div>
+          <p class="kucuk" id="yon-on-yazi">&nbsp;</p>
+          <div class="ayrac"></div>
+          <p class="kart-etiket">Neden bu ipucu?</p>
+          <p class="yon-neden" id="yon-neden">&nbsp;</p>
+          <p class="yon-sonuc" id="yon-sonuc" hidden></p>
+        </div>
+        <div class="kart cam yon-gecmis beli">
+          <p class="kart-etiket">Sabahki sinyale göre gün sonunda yükselme oranı</p>
+          <p class="kucuk">2023–2026 · 874 iş günü · kural sonuçlara bakılmadan önce kaydedilmişti</p>
+          <div class="sutunlar" id="sutunlar"></div>
+          <p class="sutun-bilgi" id="sutun-bilgi">Bir sütuna dokunun ya da üzerine gelin.</p>
+          <div class="yon-istatistik">
+            <div><p class="orta-sayi altin-yazi" id="yon-sinav">&nbsp;</p><p class="kucuk">günde yön doğru bilindi (2023–2026)</p></div>
+            <div><p class="orta-sayi" id="yon-hep">&nbsp;</p><p class="kucuk">"her gün yükselir" deseydik</p></div>
+            <div><p class="orta-sayi" id="yon-canli">&nbsp;</p><p class="kucuk" id="yon-canli-alt">canlı kayıt</p></div>
+          </div>
+        </div>
+      </div>
+      <p class="yon-uyari beli">Yükseliş sinyalleri belirgin, düşüş sinyali zayıftır. Bu bir olasılıktır; <strong>yatırım tavsiyesi değildir</strong>.</p>
+    </div>
   </section>
 
   <section id="grafik" class="bolum">
@@ -87,6 +138,7 @@
           <p class="bolum-alt">Altın bant: model her gün için yalnızca bir önceki güne kadarki fiyatları bilerek bu aralığı çizdi. Çizgi: o gün gerçekleşen fiyat. Çizgi bandın içindeyse tahmin tuttu.</p>
         </div>
         <div class="secici" role="group" aria-label="Zaman aralığı">
+          <span class="secici-isik" aria-hidden="true"></span>
           <button type="button" data-ay="1">1 ay</button>
           <button type="button" data-ay="3" class="secili">3 ay</button>
           <button type="button" data-ay="12">2026</button>
@@ -111,24 +163,90 @@
           <div>
             <p class="bolum-ust">Hesaplayıcı</p>
             <h2>Elinizdeki altın ne eder?</h2>
-            <p class="bolum-alt">Gram miktarını seçin; bugünkü değerini ve yarın ile gelecek hafta büyük ihtimalle hangi aralıkta olacağını görün.</p>
-            <label class="gram-giris" for="gram">
-              <input id="gram" type="number" inputmode="decimal" min="0" step="1" value="10">
-              <span>gram</span>
-            </label>
-            <input id="gram-kaydir" class="kaydir" type="range" min="1" max="250" step="1" value="10" aria-label="Gram miktarı">
-            <div class="cipler" role="group" aria-label="Hazır miktarlar">
-              <button type="button" data-g="1">1 g</button><button type="button" data-g="5">5 g</button>
-              <button type="button" data-g="10" class="secili">10 g</button><button type="button" data-g="50">50 g</button>
-              <button type="button" data-g="100">100 g</button>
+            <p class="bolum-alt">Altın türünü ve miktarını seçin; içindeki saf altının bugünkü değerini ve yarın ile gelecek hafta büyük ihtimalle hangi aralıkta olacağını görün.</p>
+            <div class="turler" role="group" aria-label="Altın türü" id="turler"></div>
+            <div class="adet-sira">
+              <div class="adimlayici">
+                <button type="button" class="adim-dugme" id="azalt" aria-label="Azalt">−</button>
+                <input id="gram" type="text" inputmode="decimal" value="10" aria-label="Miktar">
+                <button type="button" class="adim-dugme" id="arttir" aria-label="Arttır">+</button>
+              </div>
+              <span class="birim-ad" id="birim-ad">gram</span>
             </div>
+            <input id="gram-kaydir" class="kaydir" type="range" min="1" max="250" step="1" value="10" aria-label="Miktar">
+            <div class="cipler" role="group" aria-label="Hazır miktarlar" id="cipler"></div>
             <p class="hata" id="gram-hata" hidden>Sıfır ya da daha büyük bir sayı girin.</p>
+            <p class="has-not" id="has-not">&nbsp;</p>
           </div>
           <div class="hesap-sonuc">
             <div class="sonuc-satir vurgulu"><p class="kart-etiket">Bugün</p><p class="sonuc-sayi" id="h-bugun">&nbsp;</p></div>
             <div class="sonuc-satir"><p class="kart-etiket">Yarın büyük ihtimalle</p><p class="sonuc-sayi" id="h-yarin">&nbsp;</p><div class="sonuc-bant"><span id="hb-yarin"></span></div></div>
             <div class="sonuc-satir"><p class="kart-etiket">Gelecek hafta büyük ihtimalle</p><p class="sonuc-sayi" id="h-hafta">&nbsp;</p><div class="sonuc-bant"><span id="hb-hafta"></span></div></div>
+            <p class="kucuk sonuc-not">Saf (has) altın karşılığıdır. Kuyumcudaki alış ve satış fiyatı işçilik ve makas nedeniyle farklıdır.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formul" class="bolum">
+    <div class="kap">
+      <div class="bolum-bas beli">
+        <div>
+          <p class="bolum-ust">Kendin dene</p>
+          <h2>Gram altın fiyatı nasıl oluşur?</h2>
+          <p class="bolum-alt">Gram altın büyük ölçüde iki şeye bağlıdır: dünyadaki altın fiyatı (ons, dolar cinsinden) ve dolar kuru. Kaydırıcıları oynatın, gram altına ne olacağını görün.</p>
+        </div>
+      </div>
+      <div class="kart cam formul-kart beli">
+        <div class="formul-yazi" aria-label="Gram altın yaklaşık olarak ons çarpı dolar bölü 31,1035">
+          <span class="f-terim f-gram">Gram altın</span><span class="f-op">≈</span>
+          <span class="f-terim f-ons">Ons <small id="f-ons-deger">dolar cinsinden</small></span><span class="f-op">×</span>
+          <span class="f-terim f-dolar">Dolar <small id="f-dolar-deger">TL cinsinden</small></span><span class="f-op">÷</span>
+          <span class="f-terim">31,1035 <small>1 onstaki gram</small></span>
+        </div>
+        <div class="formul-ic">
+          <div class="simulator">
+            <label class="sim-satir">
+              <span class="sim-ad"><i class="nokta-ons" aria-hidden="true"></i>Dünyada ons altın</span>
+              <span class="sim-deger" id="sim-ons-yazi">%0</span>
+              <input id="sim-ons" class="kaydir kaydir-iki" type="range" min="-10" max="10" step="0.5" value="0" aria-label="Ons fiyatı değişimi yüzde">
+            </label>
+            <label class="sim-satir">
+              <span class="sim-ad"><i class="nokta-dolar" aria-hidden="true"></i>Dolar kuru</span>
+              <span class="sim-deger" id="sim-dolar-yazi">%0</span>
+              <input id="sim-dolar" class="kaydir kaydir-iki" type="range" min="-10" max="10" step="0.5" value="0" aria-label="Dolar kuru değişimi yüzde">
+            </label>
+            <div class="cipler" role="group" aria-label="Hazır senaryolar" id="senaryolar">
+              <button type="button" data-o="2" data-d="0">Ons %2 yükselirse</button>
+              <button type="button" data-o="0" data-d="1">Dolar %1 artarsa</button>
+              <button type="button" data-o="-3" data-d="1">Ons düşer, dolar artarsa</button>
+              <button type="button" data-o="0" data-d="0">Sıfırla</button>
+            </div>
+          </div>
+          <div class="sim-sonuc">
+            <p class="kart-etiket">Gram altın yaklaşık</p>
+            <p class="sim-buyuk"><span id="sim-gram">&nbsp;</span> <span class="birim">TL</span></p>
+            <p class="degisim" id="sim-fark">&nbsp;</p>
+            <div class="katki" aria-hidden="true">
+              <div class="katki-satir"><span>Ons etkisi</span><div class="katki-ray"><i id="katki-ons"></i></div><b id="katki-ons-tl">0</b></div>
+              <div class="katki-satir"><span>Dolar etkisi</span><div class="katki-ray"><i id="katki-dolar"></i></div><b id="katki-dolar-tl">0</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="ayrac"></div>
+        <div class="aciklanan">
+          <div>
+            <p class="kart-etiket">Ons ve dolar, gram altındaki değişimin ne kadarını açıklıyor?</p>
+            <p class="kucuk">2015–2022 verileriyle. Kısa vadede iç piyasadaki talep ve prim de etkili; vade uzadıkça iki ana etken neredeyse her şeyi açıklar.</p>
+          </div>
+          <div class="secici" role="group" aria-label="Vade" id="aciklanan-secici">
+            <span class="secici-isik" aria-hidden="true"></span>
+            <button type="button" data-r="27" class="secili">Günlük</button>
+            <button type="button" data-r="85">Haftalık</button>
+            <button type="button" data-r="95">Aylık</button>
+          </div>
+          <div class="aciklanan-ray"><i id="aciklanan-dolu"></i><span id="aciklanan-yazi">%27</span></div>
         </div>
       </div>
     </div>
@@ -168,6 +286,51 @@
     </div>
   </section>
 
+  <section id="rehber" class="bolum">
+    <div class="kap">
+      <div class="bolum-bas beli">
+        <div>
+          <p class="bolum-ust">Altın rehberi</p>
+          <h2>Merak edilenler</h2>
+          <p class="bolum-alt">Gram altın, ons, ayar ve bu sitenin ne yapıp ne yapmadığı hakkında kısa cevaplar.</p>
+        </div>
+      </div>
+      <div class="rehber-izgara">
+        <div class="sss beli">
+          <details open>
+            <summary>Gram altın fiyatı nereden geliyor?</summary>
+            <p>Buradaki fiyat, Borsa İstanbul Kıymetli Madenler Piyasası'nda işlem gören saf altının gün sonu toptan fiyatıdır; Türkiye Cumhuriyet Merkez Bankası (TCMB) bu fiyatı her gün yayımlar. Bankalar ve kuyumcular kendi fiyatlarını büyük ölçüde buna göre belirler.</p>
+          </details>
+          <details>
+            <summary>Ons nedir?</summary>
+            <p>Ons, altının dünya piyasasında kullanılan ağırlık birimidir: 1 ons = 31,1035 gram. Dünya altın fiyatı ons başına dolar olarak verilir. Bu yüzden ons yükselirse ya da dolar kuru artarsa gram altın da genellikle yükselir.</p>
+          </details>
+          <details>
+            <summary>Kuyumcudaki fiyat neden farklı?</summary>
+            <p>Kuyumcu, toptan fiyatın üzerine işçilik ve kâr payı ekler; alırken ve satarken farklı fiyat uygular (buna makas denir). Çeyrek ve bilezik gibi ürünlerde işçilik payı daha yüksektir. Bu sitedeki rakamlar toptan saf altın karşılığıdır.</p>
+          </details>
+          <details>
+            <summary>Ayar ne demek?</summary>
+            <p>Ayar, bir altın ürünün ne kadarının saf altın olduğunu gösterir. 24 ayar neredeyse saftır; 22 ayar yaklaşık %91,6, 18 ayar %75, 14 ayar %58,5 saf altın içerir. Hesaplayıcıda ayar seçince saf altın karşılığı buna göre hesaplanır.</p>
+          </details>
+          <details>
+            <summary>Bu site neyi tahmin ediyor, neyi etmiyor?</summary>
+            <p>Gram altının 1, 3 ve 5 iş günü sonra büyük ihtimalle hangi fiyat aralığında olacağını tahmin ediyoruz; her sabah da gece dünya piyasasına bakarak bir yön ipucu veriyoruz. Fiyatı kuruşu kuruşuna bilmiyoruz; uzun vadeli yatırım önerisi vermiyoruz.</p>
+          </details>
+          <details>
+            <summary>Tahminlere neden güvenebilirim?</summary>
+            <p>Yöntemler 2012–2022 verisiyle seçildi ve 2023–2026'da hiç görmedikleri verilerle bir kez sınandı. 21 Ekim'den beri her tahmin, fiyat belli olmadan önce değiştirilemez biçimde kaydediliyor; tutup tutmadığı bu sayfada herkese açık.</p>
+          </details>
+        </div>
+        <div class="kart cam ayar-kart beli">
+          <p class="kart-etiket">Bir bakışta: içinde ne kadar saf altın var?</p>
+          <div class="ayar-liste" id="ayar-liste"></div>
+          <p class="kucuk">Çubuk uzunluğu saf altın miktarını gösterir. Değerler son kapanış fiyatıyla, işçilik hariç.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="nasil" class="bolum">
     <div class="kap">
       <div class="beli">
@@ -175,12 +338,12 @@
         <h2>Nasıl çalışır?</h2>
       </div>
       <div class="adimlar">
-        <div class="adim kart cam parilti beli"><span class="adim-no">01</span><h3>Resmî veri</h3><p>Her iş günü Merkez Bankası'nın yayımladığı Borsa İstanbul gram altın kapanışı otomatik olarak alınır.</p></div>
-        <div class="adim kart cam parilti beli"><span class="adim-no">02</span><h3>En iyi model</h3><p>16 yöntem 2012–2022 verisinde yarıştırıldı. Her vade için en iyi sonucu veren model tahmini üretir.</p></div>
+        <div class="adim kart cam parilti beli"><span class="adim-no">01</span><h3>Resmî veri</h3><p>Her iş günü Merkez Bankası'nın yayımladığı Borsa İstanbul gram altın kapanışı ve dünya piyasasındaki ons ile dolar otomatik olarak alınır.</p></div>
+        <div class="adim kart cam parilti beli"><span class="adim-no">02</span><h3>En iyi model</h3><p>16 yöntem 2012–2022 verisinde yarıştırıldı. Her vade için en iyi sonucu veren model aralığı üretir; yön ipucu ayrı bir kuralla verilir.</p></div>
         <div class="adim kart cam parilti beli"><span class="adim-no">03</span><h3>Açık karne</h3><p>Tahmin, fiyat belli olmadan önce değiştirilemez biçimde kaydedilir ve sonra herkesin göreceği şekilde puanlanır.</p></div>
       </div>
       <div class="dipnot-kutu kart cam beli">
-        <p><strong>Neden tek bir fiyat değil de aralık?</strong> Kimse yarının fiyatını kuruşu kuruşuna bilemez. Bizim yaptığımız, fiyatın büyük ihtimalle kalacağı bandı dürüstçe göstermek ve bunun ne kadar tuttuğunu kanıtlamak. Altının yükselip düşeceğini söylemiyoruz; araştırmamızda hiçbir yöntem bunu yazı-turadan iyi bilemedi.</p>
+        <p><strong>Neden tek bir fiyat değil de aralık?</strong> Kimse yarının fiyatını kuruşu kuruşuna bilemez. Bizim yaptığımız, fiyatın büyük ihtimalle kalacağı bandı dürüstçe göstermek ve bunun ne kadar tuttuğunu kanıtlamak. Yön konusunda yalnızca sabahki ipucunu bir olasılık olarak veriyoruz.</p>
         <a class="dugme" href="analiz.html">Bütün modeller, testler ve ayrıntılar</a>
       </div>
     </div>

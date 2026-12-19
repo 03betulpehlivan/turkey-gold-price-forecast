@@ -186,6 +186,12 @@ def tahmin_canli_karne():
     return _tahmin(ts.canli_karne)
 
 
+@app.get("/api/tahmin/yon-ipucu")
+def tahmin_yon_ipucu():
+    """Yarin icin yon ipucu: sabah 09:00 oncesi kaydedilen son ipucu, canli karnesi ve 2023-2026 sinav ozeti."""
+    return _tahmin(ts.yon_ipucu)
+
+
 @app.get("/api/tahmin/merkez")
 def tahmin_merkez():
     """Merkez tahmin (araligin ortasi) icin hic gorulmemis donemdeki ortalama hata."""

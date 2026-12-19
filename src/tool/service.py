@@ -178,6 +178,48 @@ def canli_karne() -> dict:
     return _clean(dict(_canli_karne(_data_key(), log_key)))
 
 
+@lru_cache(maxsize=4)
+def _yon_ipucu(key, log_key):
+    from src.tool import yon_ipucu as yi
+    prices = k.load_series(Path(key[0]))
+    kar = yi.karne(prices, Path(log_key[0]))
+    log = yi.oku(Path(log_key[0]))
+    log = log[yi.dogrula(log)] if len(log) else log
+    son = None
+    if len(log):
+        r = log.sort_values("hedef_gun").iloc[-1]
+        sinif = int(r["sinif"])
+        gercek = next((x["gercek"] for x in kar["son"] if x["hedef_gun"] == r["hedef_gun"]), None)
+        son = {"hedef_gun": r["hedef_gun"], "kayit_utc": r["kayit_utc"], "sinif": sinif, "grup": yi.GOSTERIM[sinif],
+               "yukselme_olasiligi": yi.olasilik(sinif), "grup_yukselme_olasiligi": yi.grup_olasiligi(sinif),
+               "onceki_gun": r["onceki_gun"], "onceki_kapanis": float(r["onceki_kapanis"]),
+               "ons_usd": float(r["ons_usd"]), "ons_tarih": r["ons_tarih"], "kur": float(r["kur"]),
+               "teorik": float(r["teorik"]), "bosluk_pct": 100 * float(r["bosluk"]), "gercek": gercek,
+               "yukseldi": None if gercek is None else bool(gercek > float(r["onceki_kapanis"]))}
+    gruplar = {"guclu_yukselis": (4,), "yukselis": (3,), "belirsiz": (0, 1, 2)}
+    sinav = {g: {"gun": sum(yi.SINAV_GUN[i] for i in ks), "yukseldi": sum(yi.SINAV_YUKSELEN[i] for i in ks)}
+             for g, ks in gruplar.items()}
+    siniflar = [{"sinif": i, "gun": yi.SINAV_GUN[i], "yukseldi": yi.SINAV_YUKSELEN[i], "grup": yi.GOSTERIM[i],
+                 "bosluk_alt_pct": None if i == 0 else 100 * (yi.SINIRLAR[i - 1] - yi.A) / yi.B,
+                 "bosluk_ust_pct": None if i == 4 else 100 * (yi.SINIRLAR[i] - yi.A) / yi.B} for i in range(5)]
+    return {"protokol": yi.PROTOCOL_ID, "son_saat_istanbul": yi.SON_SAAT, "son": son, "siniflar": siniflar,
+            "son_fiyat_gunu": str(prices.index[-1].date()), "son_fiyat": float(prices.iloc[-1]),
+            "canli": {"kayit": kar["kayit"], "puanlanan": kar["puanlanan"], "gruplar": kar["gruplar"],
+                      "isabet": kar.get("isabet"),
+                      "son": [{"hedef_gun": x["hedef_gun"], "grup": x["grup"], "yukseldi": x["yukseldi"]}
+                              for x in kar["son"]]},
+            "sinav": {"donem": "2023-2026", "gun": 862, "isabet_pct": 64.8, "hep_yukari_pct": 56.1,
+                      "gruplar": sinav, "iklim": yi.SINAV_IKLIM}}
+
+
+def yon_ipucu() -> dict:
+    """Yarin icin yon ipucu (YON_IPUCU_V1): son kayit, canli karne ve 2023-2026 sinav ozeti."""
+    from src.tool import yon_ipucu as yi
+    p = yi.LOG
+    log_key = (str(p), p.stat().st_mtime_ns if p.exists() else 0)
+    return _clean(dict(_yon_ipucu(_data_key(), log_key)))
+
+
 def merkez(tool_dir: Path = None) -> dict:
     """Merkez tahmin (araligin ortasi) icin hic gorulmemis 2023-2026 ortalama hatasi ve 'yarin = bugun' hatasi."""
     p = Path(tool_dir or TOOL_DIR) / "merkez_tahmin.json"

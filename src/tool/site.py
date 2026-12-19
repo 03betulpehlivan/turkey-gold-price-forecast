@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "src" / "web"
 CIKTI = ROOT / "_site"
-UCLAR = ("ufuklar", "bu-yil-yarisma", "canli-karne", "yarisma", "merkez")
+UCLAR = ("ufuklar", "bu-yil-yarisma", "canli-karne", "yarisma", "merkez", "yon-ipucu")
 DEPO = "https://github.com/03betulpehlivan/turkey-gold-price-forecast"
 ESKI_BAGLANTI = re.compile(r'<p class="baglantilar">.*?</p>', re.S)
 YENI_BAGLANTI = (f'<p class="baglantilar"><a href="index.html">Ana sayfa</a> '

@@ -50,8 +50,10 @@ class TestSite(unittest.TestCase):
         self.out = self.tmp / "_site"
 
     def test_every_page_endpoint_is_published(self):
-        """ana.js'nin istedigi her /api/tahmin/ ucu sitede olmali (yeni uc eklenirse bu test hatirlatir)."""
-        self.assertEqual(set(re.findall(r'"/api/tahmin/([\w-]+)"', JS)), set(site.UCLAR))
+        """ana.js ve vitrin.js'nin istedigi her uc sitede olmali; sitede kullanilmayan uc da olmamali."""
+        analiz = set(re.findall(r'"/api/tahmin/([\w-]+)"', JS))
+        vitrin = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', VJS))
+        self.assertEqual(analiz | vitrin, set(site.UCLAR))
         self.assertNotRegex(site.betik(JS), r'["\'`]/api/')
 
     def test_build_writes_relative_static_site(self):
@@ -65,7 +67,8 @@ class TestSite(unittest.TestCase):
         self.assertNotIn('href="/docs"', html)
         self.assertIn("Gram_Altin_Proje_Raporu.pdf", html)
         self.assertIn('href="index.html"', html)                                    # ana sayfaya donus
-        js = (self.out / "static" / "ana.js").read_text(encoding="utf-8")
+        js = (self.out / "static" / "ana.js").read_text(encoding="utf-8") + \
+            (self.out / "static" / "vitrin.js").read_text(encoding="utf-8")
         for u in site.UCLAR:
             self.assertIn(f'"api/tahmin/{u}.json"', js)
             self.assertEqual(json.loads((self.out / "api" / "tahmin" / f"{u}.json").read_text(encoding="utf-8"))["uc"], u)
@@ -123,11 +126,14 @@ class TestSite(unittest.TestCase):
         rng = np.random.default_rng(3)
         pd.DataFrame({"Date": d.strftime("%Y-%m-%d"),
                       "kapanis_tl_gr": 6500 * np.exp(np.cumsum(rng.normal(0, 0.01, len(d))) - 0.5)}).to_csv(csvp, index=False)
-        for f in (ts._ufuklar, ts._bu_yil_yarisma, ts._canli_karne):
+        from src.tool import yon_ipucu as yi
+        onbellek = (ts._ufuklar, ts._bu_yil_yarisma, ts._canli_karne, ts._yon_ipucu)
+        for f in onbellek:
             f.cache_clear()
-        with mock.patch.object(ts.k, "PATHS", [csvp]), mock.patch.object(ts.yr, "chronos_var", return_value=False):
+        with mock.patch.object(ts.k, "PATHS", [csvp]), mock.patch.object(ts.yr, "chronos_var", return_value=False), \
+                mock.patch.object(yi, "LOG", self.tmp / "yon_yok.csv"):
             r = site.uret(self.out, TestClient(api.app, base_url="http://127.0.0.1"))
-        for f in (ts._ufuklar, ts._bu_yil_yarisma, ts._canli_karne):
+        for f in onbellek:
             f.cache_clear()
         self.assertEqual(r["bilgi_gunu"], "2026-11-13")
         u = json.loads((self.out / "api" / "tahmin" / "ufuklar.json").read_text(encoding="utf-8"))
@@ -142,6 +148,15 @@ class TestSite(unittest.TestCase):
         self.assertTrue({"tarih", "gercek", "lo80", "hi80"} <= set(y["gunler"][0]))
         c = json.loads((self.out / "api" / "tahmin" / "canli-karne.json").read_text(encoding="utf-8"))
         self.assertIn("ufuklar", c)
+        # yon ipucu: kayit yokken bos "son", sinav ozeti ve bes sinif yine yayimlanir
+        yon = json.loads((self.out / "api" / "tahmin" / "yon-ipucu.json").read_text(encoding="utf-8"))
+        self.assertIsNone(yon["son"])
+        self.assertEqual([x["sinif"] for x in yon["siniflar"]], [0, 1, 2, 3, 4])
+        for x in yon["siniflar"]:
+            self.assertTrue({"gun", "yukseldi", "bosluk_alt_pct", "bosluk_ust_pct"} <= set(x))
+        self.assertTrue({"isabet_pct", "hep_yukari_pct", "gruplar", "iklim"} <= set(yon["sinav"]))
+        self.assertEqual(set(yon["sinav"]["gruplar"]), {"guclu_yukselis", "yukselis", "belirsiz"})
+        self.assertEqual(yon["canli"]["puanlanan"], 0)
 
 
 if __name__ == "__main__":

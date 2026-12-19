@@ -167,6 +167,50 @@ class TestDenetim(unittest.TestCase):
         self.assertIn(self.audit.FAIL, self.durumlar())
 
 
+class TestServis(unittest.TestCase):
+    """src/tool/service.yon_ipucu: sitenin kullandigi ozet (sentetik fiyat ve kayit)."""
+
+    def setUp(self):
+        from unittest import mock
+        from src.tool import service as ts
+        self.ts = ts
+        self.tmp = Path(tempfile.mkdtemp(prefix="yon_servis_"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.log = self.tmp / "log.csv"
+        fiyat = self.tmp / "p.csv"
+        pd.DataFrame({"Date": ["2026-12-17", "2026-12-18", "2026-12-21"],
+                      "kapanis_tl_gr": [5990.0, 6000.0, 6100.0]}).to_csv(fiyat, index=False)
+        ts._yon_ipucu.cache_clear()
+        self.addCleanup(ts._yon_ipucu.cache_clear)
+        for m in (mock.patch.object(ts.k, "PATHS", [fiyat]), mock.patch.object(yi, "LOG", self.log)):
+            m.start()
+            self.addCleanup(m.stop)
+
+    def test_empty_log(self):
+        d = self.ts.yon_ipucu()
+        self.assertIsNone(d["son"])
+        self.assertEqual(d["canli"]["kayit"], 0)
+        self.assertEqual(d["sinav"]["gruplar"]["guclu_yukselis"], {"gun": 175, "yukseldi": 139})
+        self.assertEqual(sum(g["gun"] for g in d["sinav"]["gruplar"].values()), 874)
+
+    def test_class_bounds_match_rule(self):
+        """Sitede gosterilen bosluk sinirlari kilitli kuralin siniflariyla ayni."""
+        for x in self.ts.yon_ipucu()["siniflar"]:
+            alt, ust = x["bosluk_alt_pct"], x["bosluk_ust_pct"]
+            orta = (alt + 0.01 if ust is None else ust - 0.01) if alt is None or ust is None else (alt + ust) / 2
+            self.assertEqual(yi.skor_sinif(orta / 100)[1], x["sinif"])
+            self.assertEqual((x["gun"], x["yukseldi"]), (yi.SINAV_GUN[x["sinif"]], yi.SINAV_YUKSELEN[x["sinif"]]))
+
+    def test_last_record_scored(self):
+        yi.kaydet(ipucu(1.2), now=pd.Timestamp("2026-12-21 08:00", tz=yi.TZ), path=self.log)
+        d = self.ts.yon_ipucu()
+        s = d["son"]
+        self.assertEqual((s["hedef_gun"], s["sinif"], s["grup"]), (HEDEF, 4, "guclu_yukselis"))
+        self.assertAlmostEqual(s["bosluk_pct"], 1.2, places=6)
+        self.assertEqual((s["gercek"], s["yukseldi"]), (6100.0, True))
+        self.assertEqual(d["canli"]["puanlanan"], 1)
+
+
 class TestBulut(unittest.TestCase):
     def test_workflow_records_hint_before_heavy_steps_and_commits_only_logs(self):
         w = (PROJECT_ROOT / ".github" / "workflows" / "sabah_bulut.yml").read_text(encoding="utf-8")
