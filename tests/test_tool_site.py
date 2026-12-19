@@ -20,6 +20,8 @@ from src.tool import site  # noqa: E402
 
 JS = (PROJECT_ROOT / "src" / "web" / "ana.js").read_text(encoding="utf-8")
 HTML = (PROJECT_ROOT / "src" / "web" / "index.html").read_text(encoding="utf-8")
+VJS = (PROJECT_ROOT / "src" / "web" / "vitrin.js").read_text(encoding="utf-8")
+VHTML = (PROJECT_ROOT / "src" / "web" / "vitrin.html").read_text(encoding="utf-8")
 
 
 class Yanit:
@@ -55,13 +57,14 @@ class TestSite(unittest.TestCase):
     def test_build_writes_relative_static_site(self):
         d = site.uret(self.out, SahteIstemci())
         self.assertEqual(d["bilgi_gunu"], "2026-11-13")
-        html = (self.out / "index.html").read_text(encoding="utf-8")
+        html = (self.out / "analiz.html").read_text(encoding="utf-8")            # ayrintili analiz sayfasi
         self.assertIn('href="static/ana.css"', html)
         self.assertIn('src="static/ana.js"', html)
         self.assertNotIn('"/static/', html)
         self.assertNotIn('href="/detay"', html)                                     # sunucu gerektiren baglantilar yok
         self.assertNotIn('href="/docs"', html)
         self.assertIn("Gram_Altin_Proje_Raporu.pdf", html)
+        self.assertIn('href="index.html"', html)                                    # ana sayfaya donus
         js = (self.out / "static" / "ana.js").read_text(encoding="utf-8")
         for u in site.UCLAR:
             self.assertIn(f'"api/tahmin/{u}.json"', js)
@@ -69,10 +72,35 @@ class TestSite(unittest.TestCase):
         self.assertTrue((self.out / ".nojekyll").exists())
         self.assertEqual((self.out / "static" / "ana.css").read_bytes(), (PROJECT_ROOT / "src" / "web" / "ana.css").read_bytes())
 
+    def test_home_page_is_simple_showcase(self):
+        """Ana sayfa (index.html) sade vitrindir; ayrintili sayfaya baglanir, yalnizca yayimlanan JSON'lari okur."""
+        site.uret(self.out, SahteIstemci())
+        html = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(html, VHTML)
+        self.assertIn('href="static/vitrin.css"', html)
+        self.assertIn('src="static/vitrin.js"', html)
+        self.assertIn('href="analiz.html"', html)
+        self.assertIn("yatırım tavsiyesi değildir", html)
+        self.assertNotRegex(html, r'(href|src)="/')                                 # mutlak yol yok (alt klasorde yayin)
+        js = (self.out / "static" / "vitrin.js").read_text(encoding="utf-8")
+        istenen = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', js))
+        self.assertTrue(istenen and istenen <= set(site.UCLAR))
+        for u in istenen:
+            self.assertTrue((self.out / "api" / "tahmin" / f"{u}.json").exists())
+        self.assertTrue((self.out / "static" / "vitrin.css").exists())
+
+    def test_showcase_unknown_endpoint_refused(self):
+        with self.assertRaises(site.SiteHatasi):
+            site.vitrin_betik('fetch("api/tahmin/yeni-uc.json")')
+        with self.assertRaises(site.SiteHatasi):
+            site.vitrin_betik('fetch("api/tahmin/ufuklar.json"); fetch("/api/tahmin/ufuklar")')
+
     def test_source_files_unchanged(self):
         site.uret(self.out, SahteIstemci())
         self.assertEqual((PROJECT_ROOT / "src" / "web" / "ana.js").read_text(encoding="utf-8"), JS)
         self.assertEqual((PROJECT_ROOT / "src" / "web" / "index.html").read_text(encoding="utf-8"), HTML)
+        self.assertEqual((PROJECT_ROOT / "src" / "web" / "vitrin.js").read_text(encoding="utf-8"), VJS)
+        self.assertEqual((PROJECT_ROOT / "src" / "web" / "vitrin.html").read_text(encoding="utf-8"), VHTML)
 
     def test_failed_endpoint_keeps_previous_site(self):
         site.uret(self.out, SahteIstemci())
@@ -104,6 +132,16 @@ class TestSite(unittest.TestCase):
         self.assertEqual(r["bilgi_gunu"], "2026-11-13")
         u = json.loads((self.out / "api" / "tahmin" / "ufuklar.json").read_text(encoding="utf-8"))
         self.assertEqual([x["ufuk_gun"] for x in u["ufuklar"]], [1, 3, 5])
+        # ana sayfanin (vitrin.js) kullandigi alanlar gercek API ciktisinda var
+        for x in u["ufuklar"]:
+            for k in ("aralik80", "hedef_gun_yaklasik", "gunluk_sigma_pct"):
+                self.assertIn(k, x)
+        y = json.loads((self.out / "api" / "tahmin" / "bu-yil-yarisma.json").read_text(encoding="utf-8"))
+        for k in ("yil", "gun", "aralik80_tuttu", "aralik80_pct", "gunler"):
+            self.assertIn(k, y)
+        self.assertTrue({"tarih", "gercek", "lo80", "hi80"} <= set(y["gunler"][0]))
+        c = json.loads((self.out / "api" / "tahmin" / "canli-karne.json").read_text(encoding="utf-8"))
+        self.assertIn("ufuklar", c)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,10 @@ dosyalarini bu dosyalari okuyacak bicimde kopyalar. Kaynak dosyalar (src/web/) D
   - "/static/..." ve "/api/tahmin/X" mutlak yollari goreli yola cevrilir (site bir alt klasorde yayimlanir),
   - sunucu gerektiren baglantilar (ilk asama panosu, API belgeleri) GitHub deposu ve raporlarla degistirilir.
 Veri yoksa ya da bir uc nokta hata verirse site URETILMEZ (yarim site yayimlanmaz).
+
+Sayfalar:
+  - index.html  : sade ana sayfa (src/web/vitrin.*): yarin ve gelecek hafta, hesaplayici, karne.
+  - analiz.html : ayrintili analiz (src/web/index.html, ana.*): butun modeller, testler, sozluk.
 """
 import argparse
 import json
@@ -25,7 +29,8 @@ CIKTI = ROOT / "_site"
 UCLAR = ("ufuklar", "bu-yil-yarisma", "canli-karne", "yarisma", "merkez")
 DEPO = "https://github.com/03betulpehlivan/turkey-gold-price-forecast"
 ESKI_BAGLANTI = re.compile(r'<p class="baglantilar">.*?</p>', re.S)
-YENI_BAGLANTI = (f'<p class="baglantilar"><a href="{DEPO}">Kaynak kod ve kayıtlar (GitHub)</a> '
+YENI_BAGLANTI = (f'<p class="baglantilar"><a href="index.html">Ana sayfa</a> '
+                 f'<a href="{DEPO}">Kaynak kod ve kayıtlar (GitHub)</a> '
                  f'<a href="{DEPO}/blob/main/docs/Gram_Altin_Proje_Raporu.pdf">Proje raporu</a> '
                  f'<a href="{DEPO}/blob/main/docs/Literatur_Taramasi_Raporu.pdf">Literatür taraması</a></p>')
 
@@ -64,6 +69,16 @@ def betik(js: str) -> str:
     return js
 
 
+def vitrin_betik(js: str) -> str:
+    """Ana sayfa yalnizca sitede yayimlanan JSON dosyalarini okuyabilir (goreli yol)."""
+    istenen = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', js))
+    if not istenen or not istenen <= set(UCLAR):
+        raise SiteHatasi(f"vitrin.js: yayimlanmayan veri dosyasi isteniyor: {sorted(istenen - set(UCLAR))}")
+    if re.search(r'["\'`]/api/', js):
+        raise SiteHatasi("vitrin.js: mutlak API yolu var")
+    return js
+
+
 def uret(cikti: Path = None, client=None, now: datetime = None) -> dict:
     cikti = Path(cikti or CIKTI)
     v = veriler(client)                                  # once veri: hata varsa eski site oldugu gibi kalir
@@ -71,7 +86,11 @@ def uret(cikti: Path = None, client=None, now: datetime = None) -> dict:
     shutil.rmtree(gecici, ignore_errors=True)
     (gecici / "static").mkdir(parents=True)
     (gecici / "api" / "tahmin").mkdir(parents=True)
-    (gecici / "index.html").write_text(sayfa((WEB / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
+    shutil.copyfile(WEB / "vitrin.html", gecici / "index.html")
+    (gecici / "static" / "vitrin.js").write_text(vitrin_betik((WEB / "vitrin.js").read_text(encoding="utf-8")),
+                                                 encoding="utf-8")
+    shutil.copyfile(WEB / "vitrin.css", gecici / "static" / "vitrin.css")
+    (gecici / "analiz.html").write_text(sayfa((WEB / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     (gecici / "static" / "ana.js").write_text(betik((WEB / "ana.js").read_text(encoding="utf-8")), encoding="utf-8")
     shutil.copyfile(WEB / "ana.css", gecici / "static" / "ana.css")
     for u, d in v.items():

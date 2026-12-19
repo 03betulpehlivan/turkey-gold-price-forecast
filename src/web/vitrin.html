@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Altın Pusulası · Gram altın yarın ve gelecek hafta</title>
+<meta name="description" content="Gram altının yarın ve gelecek hafta büyük ihtimalle hangi fiyat aralığında olacağı. Her iş günü otomatik güncellenir; tahminlerin ne kadar tuttuğu açıkça gösterilir.">
+<link rel="stylesheet" href="static/vitrin.css">
+</head>
+<body>
+<div class="atmosfer" aria-hidden="true">
+  <span class="isik isik-1"></span><span class="isik isik-2"></span><span class="isik isik-3"></span><span class="isik isik-4"></span>
+  <span class="izgara"></span>
+</div>
+
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="logo" href="#bugun" aria-label="Altın Pusulası ana sayfa">
+      <span class="logo-isaret" aria-hidden="true"></span>Altın Pusulası
+    </a>
+    <nav aria-label="Bölümler">
+      <a href="#bugun">Bugün</a>
+      <a href="#grafik">Fiyat ve tahmin</a>
+      <a href="#hesap">Hesaplayıcı</a>
+      <a href="#karne">Tuttu mu?</a>
+      <a href="#nasil">Nasıl çalışır?</a>
+      <a class="nav-ayrinti" href="analiz.html">Ayrıntılı analiz</a>
+    </nav>
+  </div>
+  <div class="serit" aria-label="Son günlerin kapanış fiyatları"><div class="serit-ic" id="serit"></div></div>
+</header>
+
+<main>
+  <section id="bugun" class="kahraman">
+    <div class="kap kahraman-ic">
+      <div class="kahraman-sol beli">
+        <p class="ust-etiket"><span class="canli-nokta" aria-hidden="true"></span>Her iş günü otomatik güncellenir · <span id="guncelleme">yükleniyor</span></p>
+        <h1>Gram altın <span class="vurgu" id="vade-baslik">yarın</span><br>büyük ihtimalle</h1>
+        <div class="vade" role="group" aria-label="Ne zaman için?">
+          <button type="button" data-ufuk="1" class="secili">Yarın</button>
+          <button type="button" data-ufuk="3">3 iş günü sonra</button>
+          <button type="button" data-ufuk="5">1 hafta sonra</button>
+          <span class="vade-kaydirac" aria-hidden="true"></span>
+        </div>
+        <p class="ana-aralik" aria-live="polite"><span id="ana-lo">&nbsp;</span><span class="tire">–</span><span id="ana-hi">&nbsp;</span><span class="tl">TL</span></p>
+        <p class="ana-alt" id="ana-alt">&nbsp;</p>
+        <div class="cetvel" id="cetvel" role="img" aria-label="Beklenen fiyat aralığı"></div>
+      </div>
+
+      <div class="kahraman-sag beli">
+        <div class="kart cam fiyat-kart parilti">
+          <div class="fiyat-ust">
+            <div>
+              <p class="kart-etiket">Son kapanış</p>
+              <p class="buyuk-sayi"><span id="son-fiyat">&nbsp;</span> <span class="birim">TL</span></p>
+              <p class="degisim" id="degisim">&nbsp;</p>
+            </div>
+            <svg class="kivilcim" id="kivilcim" viewBox="0 0 120 44" aria-hidden="true"></svg>
+          </div>
+          <div class="ayrac"></div>
+          <p class="kart-etiket">Piyasa durumu</p>
+          <div class="gosterge-satir">
+            <svg class="gosterge" viewBox="0 0 120 70" role="img" aria-labelledby="durum-ad">
+              <path d="M10 62 A50 50 0 0 1 43.3 14.9" class="g-yay g-sakin"/>
+              <path d="M46.7 13.5 A50 50 0 0 1 73.3 13.5" class="g-yay g-normal"/>
+              <path d="M76.7 14.9 A50 50 0 0 1 110 62" class="g-yay g-hareketli"/>
+              <g id="ibre" class="ibre"><line x1="60" y1="62" x2="60" y2="22"/><circle cx="60" cy="62" r="5"/></g>
+            </svg>
+            <div>
+              <p class="orta-sayi" id="durum-ad">&nbsp;</p>
+              <p class="kucuk" id="durum-alt">&nbsp;</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="asagi" href="#grafik" aria-label="Aşağı kaydır"><span></span></a>
+  </section>
+
+  <section id="grafik" class="bolum">
+    <div class="kap">
+      <div class="bolum-bas beli">
+        <div>
+          <p class="bolum-ust">Şeffaflık</p>
+          <h2>Tahmin ettiğimiz aralık ve gerçek fiyat</h2>
+          <p class="bolum-alt">Altın bant: model her gün için yalnızca bir önceki güne kadarki fiyatları bilerek bu aralığı çizdi. Çizgi: o gün gerçekleşen fiyat. Çizgi bandın içindeyse tahmin tuttu.</p>
+        </div>
+        <div class="secici" role="group" aria-label="Zaman aralığı">
+          <button type="button" data-ay="1">1 ay</button>
+          <button type="button" data-ay="3" class="secili">3 ay</button>
+          <button type="button" data-ay="12">2026</button>
+        </div>
+      </div>
+      <div class="kart cam grafik-kart beli">
+        <div id="cizim" class="cizim"></div>
+        <div class="grafik-ipucu" id="ipucu" hidden></div>
+        <div class="lejant">
+          <span><i class="l-cizgi" aria-hidden="true"></i>Gerçek fiyat</span>
+          <span><i class="l-bant" aria-hidden="true"></i>Bir gün önceden tahmin edilen aralık</span>
+          <span><i class="l-nokta" aria-hidden="true"></i>Aralığın dışında kalan gün</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hesap" class="bolum">
+    <div class="kap">
+      <div class="kart cam hesap-kart beli">
+        <div class="hesap-ic">
+          <div>
+            <p class="bolum-ust">Hesaplayıcı</p>
+            <h2>Elinizdeki altın ne eder?</h2>
+            <p class="bolum-alt">Gram miktarını seçin; bugünkü değerini ve yarın ile gelecek hafta büyük ihtimalle hangi aralıkta olacağını görün.</p>
+            <label class="gram-giris" for="gram">
+              <input id="gram" type="number" inputmode="decimal" min="0" step="1" value="10">
+              <span>gram</span>
+            </label>
+            <input id="gram-kaydir" class="kaydir" type="range" min="1" max="250" step="1" value="10" aria-label="Gram miktarı">
+            <div class="cipler" role="group" aria-label="Hazır miktarlar">
+              <button type="button" data-g="1">1 g</button><button type="button" data-g="5">5 g</button>
+              <button type="button" data-g="10" class="secili">10 g</button><button type="button" data-g="50">50 g</button>
+              <button type="button" data-g="100">100 g</button>
+            </div>
+            <p class="hata" id="gram-hata" hidden>Sıfır ya da daha büyük bir sayı girin.</p>
+          </div>
+          <div class="hesap-sonuc">
+            <div class="sonuc-satir vurgulu"><p class="kart-etiket">Bugün</p><p class="sonuc-sayi" id="h-bugun">&nbsp;</p></div>
+            <div class="sonuc-satir"><p class="kart-etiket">Yarın büyük ihtimalle</p><p class="sonuc-sayi" id="h-yarin">&nbsp;</p><div class="sonuc-bant"><span id="hb-yarin"></span></div></div>
+            <div class="sonuc-satir"><p class="kart-etiket">Gelecek hafta büyük ihtimalle</p><p class="sonuc-sayi" id="h-hafta">&nbsp;</p><div class="sonuc-bant"><span id="hb-hafta"></span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="karne" class="bolum">
+    <div class="kap">
+      <div class="bolum-bas beli">
+        <div>
+          <p class="bolum-ust">Karne</p>
+          <h2>Tahminlerimiz tuttu mu?</h2>
+          <p class="bolum-alt">Sonuçları saklamıyoruz. 21 Ekim'den beri her tahmin, gerçek fiyat belli olmadan önce değiştirilemez biçimde kaydediliyor ve sonra puanlanıyor.</p>
+        </div>
+      </div>
+      <div class="istatistik">
+        <div class="kart cam stat parilti beli">
+          <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-yil"/></svg>
+          <p class="stat-sayi" id="s-yil">&nbsp;</p><p class="stat-yazi" id="s-yil-alt">&nbsp;</p>
+        </div>
+        <div class="kart cam stat parilti beli">
+          <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-canli"/></svg>
+          <p class="stat-sayi" id="s-canli">&nbsp;</p><p class="stat-yazi" id="s-canli-alt">&nbsp;</p>
+        </div>
+        <div class="kart cam stat parilti beli">
+          <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-sinav" data-oran="0.8"/></svg>
+          <p class="stat-sayi">4 yıl</p><p class="stat-yazi">2023–2026 boyunca hiç görmediği verilerle sınandı; 10 günün yaklaşık 8'inde tuttu.</p>
+        </div>
+      </div>
+      <div class="kart cam son-gunler beli">
+        <div class="son-gunler-bas">
+          <p class="kart-etiket">Son 30 iş günü</p>
+          <p class="kucuk"><span class="nk tut"></span>Tuttu <span class="nk tutmadi"></span>Aralığın dışında kaldı</p>
+        </div>
+        <div class="noktalar" id="noktalar"></div>
+        <p class="nokta-bilgi" id="nokta-bilgi">Bir günün üzerine gelin.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="nasil" class="bolum">
+    <div class="kap">
+      <div class="beli">
+        <p class="bolum-ust">Yöntem</p>
+        <h2>Nasıl çalışır?</h2>
+      </div>
+      <div class="adimlar">
+        <div class="adim kart cam parilti beli"><span class="adim-no">01</span><h3>Resmî veri</h3><p>Her iş günü Merkez Bankası'nın yayımladığı Borsa İstanbul gram altın kapanışı otomatik olarak alınır.</p></div>
+        <div class="adim kart cam parilti beli"><span class="adim-no">02</span><h3>En iyi model</h3><p>16 yöntem 2012–2022 verisinde yarıştırıldı. Her vade için en iyi sonucu veren model tahmini üretir.</p></div>
+        <div class="adim kart cam parilti beli"><span class="adim-no">03</span><h3>Açık karne</h3><p>Tahmin, fiyat belli olmadan önce değiştirilemez biçimde kaydedilir ve sonra herkesin göreceği şekilde puanlanır.</p></div>
+      </div>
+      <div class="dipnot-kutu kart cam beli">
+        <p><strong>Neden tek bir fiyat değil de aralık?</strong> Kimse yarının fiyatını kuruşu kuruşuna bilemez. Bizim yaptığımız, fiyatın büyük ihtimalle kalacağı bandı dürüstçe göstermek ve bunun ne kadar tuttuğunu kanıtlamak. Altının yükselip düşeceğini söylemiyoruz; araştırmamızda hiçbir yöntem bunu yazı-turadan iyi bilemedi.</p>
+        <a class="dugme" href="analiz.html">Bütün modeller, testler ve ayrıntılar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="alt">
+  <div class="kap alt-ic">
+    <p>Altın Pusulası bir bitirme projesidir. Bu sayfa istatistiksel bir tahmindir; <strong>yatırım tavsiyesi değildir</strong>.</p>
+    <p class="alt-baglanti"><a href="analiz.html">Ayrıntılı analiz</a><a href="https://github.com/03betulpehlivan/turkey-gold-price-forecast">Kaynak kod ve kayıtlar</a></p>
+  </div>
+</footer>
+<script src="static/vitrin.js"></script>
+</body>
+</html>
