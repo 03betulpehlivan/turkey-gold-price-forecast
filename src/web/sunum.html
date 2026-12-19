@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Altın Pusulası · Sunum</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="static/vitrin.css">
+<link rel="stylesheet" href="static/sunum.css">
+</head>
+<body class="sunum">
+<div class="atmosfer" aria-hidden="true">
+  <span class="isik isik-1"></span><span class="isik isik-2"></span><span class="isik isik-3"></span><span class="isik isik-4"></span>
+  <span class="izgara"></span>
+</div>
+
+<div class="sahne" id="sahne">
+
+  <!-- 1. Kapak -->
+  <section class="slayt kapak" data-ad="kapak">
+    <div class="kapak-logo"><span class="logo-isaret" aria-hidden="true"></span>Altın Pusulası</div>
+    <h1 class="dev">Gram altın <span class="altin-yazi">yarın</span><br>ne olacak?</h1>
+    <p class="alt-baslik">Borsa İstanbul gram altını için ileriye dönük aralık ve yön tahmini</p>
+    <div class="kapak-alt">
+      <div><b>Fatma Betül Pehlivan</b><span>Bitirme Projesi</span></div>
+      <div><b>Danışman</b><span>Ali Çetinkaya</span></div>
+    </div>
+    <div class="canli-rozet"><span class="canli-nokta"></span><span>Canlı veri · <span id="k-tarih">–</span> kapanışı <b id="k-fiyat">–</b> TL</span></div>
+  </section>
+
+  <!-- 2. Soru -->
+  <section class="slayt" data-ad="soru">
+    <p class="ust-yazi">Problem</p>
+    <h2>Herkesin sorduğu soru: <span class="altin-yazi">"Altın yarın ne olur?"</span></h2>
+    <div class="soru-izgara">
+      <div class="kart cam grafik-kutu"><svg id="s2-cizim" viewBox="0 0 1000 420" preserveAspectRatio="none"></svg><p class="kucuk" id="s2-alt">2026, her iş günü kapanış</p></div>
+      <div class="sayi-sutun">
+        <div class="kart cam sayi-kart"><span class="etiket">2026'da en düşük</span><b id="s2-min">–</b><small id="s2-min-t"></small></div>
+        <div class="kart cam sayi-kart"><span class="etiket">2026'da en yüksek</span><b id="s2-max">–</b><small id="s2-max-t"></small></div>
+        <div class="kart cam sayi-kart"><span class="etiket">Bir günde ortalama</span><b id="s2-oyna">–</b><small>yukarı ya da aşağı</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Kesin fiyat bilinemez -->
+  <section class="slayt" data-ad="bilinemez">
+    <p class="ust-yazi">Gerçekçi hedef</p>
+    <h2>Yarının fiyatını <span class="kirmizi-yazi">kuruşu kuruşuna</span> kimse bilemez</h2>
+    <div class="iki-kart">
+      <div class="kart cam buyuk-kart sonuk">
+        <span class="etiket">Tek bir fiyat tahmini</span>
+        <p class="kart-buyuk">"Yarın = bugün" demekten<br>yalnızca <b id="s3-nokta" class="kirmizi-yazi">–</b> daha iyi</p>
+        <p class="kucuk">2023–2026 sınavı, en iyi modelin orta noktası</p>
+      </div>
+      <div class="ok-buyuk" aria-hidden="true">→</div>
+      <div class="kart cam buyuk-kart parlak">
+        <span class="etiket">Bu yüzden iki doğru soru</span>
+        <ol class="soru-liste">
+          <li><b>Fiyat büyük ihtimalle hangi aralıkta olacak?</b><span>1, 3 ve 5 iş günü sonrası için</span></li>
+          <li><b>Bugün yükselir mi?</b><span>Her sabah piyasa açılmadan önce</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Kurallar -->
+  <section class="slayt" data-ad="kurallar">
+    <p class="ust-yazi">Hile yapılamayan düzen</p>
+    <h2>Önce kural, sonra sınav</h2>
+    <div class="zaman-cizgisi">
+      <div class="zc-parca zc-1"><span class="zc-yil">2012 – 2022</span><b>Hazırlık</b><p>Yöntemler yalnızca bu veriyle tasarlandı ve seçildi.</p></div>
+      <div class="zc-parca zc-2"><span class="zc-yil">2023 – 2026</span><b>Tek seferlik sınav</b><p>Kazanan model hiç görmediği 4 yılda bir kez sınandı. Sonuca bakıp değiştirmek yok.</p></div>
+      <div class="zc-parca zc-3"><span class="zc-yil">21 Ekim 2026 →</span><b>Canlı kayıt</b><p>Her tahmin, gerçek fiyat belli olmadan değiştirilemez biçimde kaydediliyor: <b id="s4-kayit">–</b> kayıt.</p></div>
+    </div>
+    <div class="kaynaklar">
+      <span class="cip">TCMB EVDS · Borsa İstanbul gram altın</span>
+      <span class="cip">Dünya ons fiyatı</span>
+      <span class="cip">Dolar kuru</span>
+      <span class="cip">Her iş günü otomatik (GitHub Actions)</span>
+    </div>
+  </section>
+
+  <!-- 5. Yarisma -->
+  <section class="slayt" data-ad="yarisma">
+    <p class="ust-yazi">Yöntem</p>
+    <div class="baslik-sira">
+      <h2><span id="s5-sayi">16</span> yöntem yarıştı</h2>
+      <div class="secici" id="s5-secici" role="group" aria-label="Vade">
+        <span class="secici-isik" aria-hidden="true"></span>
+        <button type="button" data-u="1" class="secili">Yarın</button>
+        <button type="button" data-u="3">3 gün</button>
+        <button type="button" data-u="5">5 gün</button>
+      </div>
+    </div>
+    <p class="aciklama">Basit yönteme (geçmişin sabit aralığı) göre ne kadar daha iyi? · 2012–2022 hazırlık dönemi</p>
+    <div class="model-liste" id="s5-liste"></div>
+  </section>
+
+  <!-- 6. Aralik sonucu -->
+  <section class="slayt" data-ad="aralik">
+    <p class="ust-yazi">Sonuç 1 · Aralık tahmini</p>
+    <h2>Hiç görmediği 4 yılda: <span class="altin-yazi">10 günün yaklaşık 8'i</span></h2>
+    <div class="uc-sutun" id="s6-sutunlar"></div>
+    <p class="aciklama">2023–2026 tek seferlik sınav. Hedef: tahmin edilen aralık 10 günün 8'inde tutsun ve olabildiğince dar olsun.</p>
+  </section>
+
+  <!-- 7. 2026 grafigi -->
+  <section class="slayt" data-ad="grafik">
+    <p class="ust-yazi">2026 boyunca</p>
+    <div class="baslik-sira">
+      <h2>Her gün bir gün önceden çizilen aralık</h2>
+      <div class="dev-sayi altin-yazi" id="s7-pct">–</div>
+    </div>
+    <div class="kart cam grafik-kutu genis"><svg id="s7-cizim" viewBox="0 0 1400 470" preserveAspectRatio="none"></svg></div>
+    <p class="aciklama" id="s7-alt">&nbsp;</p>
+  </section>
+
+  <!-- 8. Canli karne -->
+  <section class="slayt" data-ad="canli">
+    <p class="ust-yazi">Gerçek hayatta</p>
+    <h2>Canlı karne: <span class="altin-yazi" id="s8-baslik">–</span></h2>
+    <div class="canli-izgara">
+      <div class="kart cam halka-kart">
+        <svg viewBox="0 0 120 120" class="buyuk-halka"><circle cx="60" cy="60" r="52" class="bh-zemin"/><circle cx="60" cy="60" r="52" class="bh-dolu" id="s8-halka"/></svg>
+        <div class="halka-ici"><b id="s8-pct">–</b><span>tuttu</span></div>
+      </div>
+      <div class="ufuk-liste" id="s8-ufuklar"></div>
+    </div>
+    <p class="aciklama" id="s8-alt">&nbsp;</p>
+  </section>
+
+  <!-- 9. Yon mekanizmasi -->
+  <section class="slayt" data-ad="mekanizma">
+    <p class="ust-yazi">Sonuç 2 · Yön tahmini</p>
+    <h2>Borsa uyurken dünya piyasası çalışıyor</h2>
+    <div class="akis">
+      <div class="akis-adim a1"><span class="akis-ikon">🌙</span><b>Akşam</b><p>Borsa İstanbul'da gram altın kapanır.</p></div>
+      <div class="akis-ok a2" aria-hidden="true"></div>
+      <div class="akis-adim a3"><span class="akis-ikon">🌍</span><b>Gece</b><p>Dünyada ons altın ve dolar kuru değişmeye devam eder.</p></div>
+      <div class="akis-ok a4" aria-hidden="true"></div>
+      <div class="akis-adim a5"><span class="akis-ikon">☀️</span><b>Sabah 07:30</b><p>Gece fiyatlarıyla hesaplanan değer, dünkü kapanışla karşılaştırılır.</p></div>
+      <div class="akis-ok a6" aria-hidden="true"></div>
+      <div class="akis-adim a7 vurgu"><span class="akis-ikon">📈</span><b>Bugünün yönü</b><p>Hesaplanan değer yüksekse gram altın gün içinde yukarı yetişir.</p></div>
+    </div>
+    <p class="formul">Gram altın ≈ <b>Ons</b> × <b>Dolar</b> ÷ 31,1035</p>
+  </section>
+
+  <!-- 10. Yon sinavi -->
+  <section class="slayt" data-ad="yonsinav">
+    <p class="ust-yazi">Sonuç 2 · Sınav 2023–2026</p>
+    <h2>Yazı-turadan belirgin şekilde iyi</h2>
+    <div class="yon-sinav-izgara">
+      <div class="kart cam sutun-kart"><div class="s-sutunlar" id="s10-sutunlar"></div></div>
+      <div class="sayi-sutun">
+        <div class="kart cam sayi-kart parlak"><span class="etiket">Yön doğru bilindi</span><b class="altin-yazi" id="s10-genel">–</b><small id="s10-genel-alt"></small></div>
+        <div class="kart cam sayi-kart"><span class="etiket">"Güçlü yükseliş" dediğimiz günler</span><b id="s10-guclu">–</b><small id="s10-guclu-alt"></small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Canli: bugun -->
+  <section class="slayt" data-ad="bugun">
+    <p class="ust-yazi"><span class="canli-nokta"></span> Canlı · bu slayt her sabah kendini günceller</p>
+    <h2 id="s11-baslik">Bugün</h2>
+    <div class="bugun-izgara">
+      <div class="kart cam bugun-yon" id="s11-kart" data-grup="bekliyor">
+        <span class="etiket" id="s11-etiket">Yön tahmini</span>
+        <div class="bugun-ana">
+          <span class="bugun-ok" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 8 L56 36 H41 V56 H23 V36 H8 Z"/></svg></span>
+          <div><p class="bugun-karar" id="s11-karar">–</p><p class="bugun-yuzde" id="s11-yuzde"></p></div>
+        </div>
+        <p class="kucuk" id="s11-sonuc"></p>
+      </div>
+      <div class="kart cam bugun-aralik">
+        <span class="etiket" id="s11-aralik-etiket">Yarın büyük ihtimalle</span>
+        <p class="bugun-aralik-sayi"><span id="s11-lo">–</span> – <span id="s11-hi">–</span> <small>TL</small></p>
+        <span class="etiket ust-bosluk">Canlı yön karnesi</span>
+        <div class="yon-noktalar" id="s11-noktalar"></div>
+        <p class="kucuk" id="s11-karne">&nbsp;</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Kapanis -->
+  <section class="slayt kapanis" data-ad="kapanis">
+    <p class="ust-yazi">Özet</p>
+    <h2>Ne kazandık?</h2>
+    <div class="ozet-liste">
+      <div class="ozet o1"><b id="s12-aralik">–</b><span>Aralık tahmini, hiç görmediği 4 yılda tuttu; basit yönteme göre daha dar</span></div>
+      <div class="ozet o2"><b id="s12-yon">–</b><span>Yön, yazı-turadan belirgin şekilde iyi; güçlü sinyalde <b id="s12-guclu">–</b></span></div>
+      <div class="ozet o3"><b id="s12-canli">–</b><span>Canlı kayıt: her gün otomatik, değiştirilemez, herkese açık</span></div>
+    </div>
+    <div class="site-adres">03betulpehlivan.github.io/turkey-gold-price-forecast</div>
+    <p class="tesekkur">Teşekkürler · Sorularınız?</p>
+  </section>
+</div>
+
+<div class="sunum-alt">
+  <div class="ilerleme"><i id="ilerleme"></i></div>
+  <span id="sayac">1 / 12</span>
+  <span class="ipucu-tus">← → geç · F tam ekran</span>
+</div>
+<script src="static/sunum.js"></script>
+</body>
+</html>

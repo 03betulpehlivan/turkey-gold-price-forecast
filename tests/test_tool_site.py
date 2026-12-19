@@ -22,6 +22,8 @@ JS = (PROJECT_ROOT / "src" / "web" / "ana.js").read_text(encoding="utf-8")
 HTML = (PROJECT_ROOT / "src" / "web" / "index.html").read_text(encoding="utf-8")
 VJS = (PROJECT_ROOT / "src" / "web" / "vitrin.js").read_text(encoding="utf-8")
 VHTML = (PROJECT_ROOT / "src" / "web" / "vitrin.html").read_text(encoding="utf-8")
+SJS = (PROJECT_ROOT / "src" / "web" / "sunum.js").read_text(encoding="utf-8")
+SHTML = (PROJECT_ROOT / "src" / "web" / "sunum.html").read_text(encoding="utf-8")
 
 
 class Yanit:
@@ -53,7 +55,9 @@ class TestSite(unittest.TestCase):
         """ana.js ve vitrin.js'nin istedigi her uc sitede olmali; sitede kullanilmayan uc da olmamali."""
         analiz = set(re.findall(r'"/api/tahmin/([\w-]+)"', JS))
         vitrin = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', VJS))
+        sunum = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', SJS))
         self.assertEqual(analiz | vitrin, set(site.UCLAR))
+        self.assertLessEqual(sunum, set(site.UCLAR))
         self.assertNotRegex(site.betik(JS), r'["\'`]/api/')
 
     def test_build_writes_relative_static_site(self):
@@ -92,6 +96,26 @@ class TestSite(unittest.TestCase):
             self.assertTrue((self.out / "api" / "tahmin" / f"{u}.json").exists())
         self.assertTrue((self.out / "static" / "vitrin.css").exists())
 
+    def test_presentation_page_published(self):
+        """Sunum (sunum.html) ayni JSON dosyalarini goreli yolla okur; her sabah siteyle birlikte guncellenir."""
+        site.uret(self.out, SahteIstemci())
+        html = (self.out / "sunum.html").read_text(encoding="utf-8")
+        self.assertEqual(html, SHTML)
+        self.assertIn('src="static/sunum.js"', html)
+        self.assertIn('href="static/sunum.css"', html)
+        self.assertIn('href="static/vitrin.css"', html)                             # renkler ve cam kartlar ortak
+        self.assertNotRegex(html, r'(href|src)="/')
+        self.assertEqual(len(re.findall(r'<section class="slayt', html)), 12)
+        js = (self.out / "static" / "sunum.js").read_text(encoding="utf-8")
+        self.assertEqual(js, SJS)
+        istenen = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', js))
+        self.assertTrue(istenen and istenen <= set(site.UCLAR))
+        for u in istenen:
+            self.assertTrue((self.out / "api" / "tahmin" / f"{u}.json").exists())
+        self.assertTrue((self.out / "static" / "sunum.css").exists())
+        with self.assertRaises(site.SiteHatasi):
+            site.vitrin_betik('fetch("/api/tahmin/ufuklar")', "sunum.js")
+
     def test_showcase_unknown_endpoint_refused(self):
         with self.assertRaises(site.SiteHatasi):
             site.vitrin_betik('fetch("api/tahmin/yeni-uc.json")')
@@ -104,6 +128,7 @@ class TestSite(unittest.TestCase):
         self.assertEqual((PROJECT_ROOT / "src" / "web" / "index.html").read_text(encoding="utf-8"), HTML)
         self.assertEqual((PROJECT_ROOT / "src" / "web" / "vitrin.js").read_text(encoding="utf-8"), VJS)
         self.assertEqual((PROJECT_ROOT / "src" / "web" / "vitrin.html").read_text(encoding="utf-8"), VHTML)
+        self.assertEqual((PROJECT_ROOT / "src" / "web" / "sunum.js").read_text(encoding="utf-8"), SJS)
 
     def test_failed_endpoint_keeps_previous_site(self):
         site.uret(self.out, SahteIstemci())
@@ -148,6 +173,20 @@ class TestSite(unittest.TestCase):
         self.assertTrue({"tarih", "gercek", "lo80", "hi80"} <= set(y["gunler"][0]))
         c = json.loads((self.out / "api" / "tahmin" / "canli-karne.json").read_text(encoding="utf-8"))
         self.assertIn("ufuklar", c)
+        # sunumun (sunum.js) kullandigi alanlar
+        self.assertTrue({"kayit", "baslangic"} <= set(c))
+        for x in c["ufuklar"]:
+            self.assertTrue({"ufuk_gun", "puanlanan", "tuttu80"} <= set(x))
+        ya = json.loads((self.out / "api" / "tahmin" / "yarisma.json").read_text(encoding="utf-8"))
+        self.assertIn("model_sayisi", ya)
+        for x in ya["ufuklar"]:
+            self.assertTrue({"kazanan", "modeller", "final", "sabit", "anlamlilik"} <= set(x))
+            self.assertTrue({"nokta_hata", "rw_hata", "tutma80", "genislik80", "gun"} <= set(x["final"]))
+            self.assertIn("genislik80", x["sabit"]["final"])
+            self.assertTrue({"iyilesme_pct", "p_degeri"} <= set(x["anlamlilik"]["final"]))
+            self.assertTrue({"model", "puan", "uygun"} <= set(x["modeller"][0]))
+        self.assertIn("bilgi_gunu", u)
+        self.assertIn("son_kapanis", u)
         # yon ipucu: kayit yokken bos "son", sinav ozeti ve bes sinif yine yayimlanir
         yon = json.loads((self.out / "api" / "tahmin" / "yon-ipucu.json").read_text(encoding="utf-8"))
         self.assertIsNone(yon["son"])

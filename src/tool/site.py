@@ -14,6 +14,7 @@ Veri yoksa ya da bir uc nokta hata verirse site URETILMEZ (yarim site yayimlanma
 Sayfalar:
   - index.html  : sade ana sayfa (src/web/vitrin.*): yarin ve gelecek hafta, hesaplayici, karne.
   - analiz.html : ayrintili analiz (src/web/index.html, ana.*): butun modeller, testler, sozluk.
+  - sunum.html  : canli sunum (src/web/sunum.*): sayilar ayni JSON dosyalarindan, her sabah kendiliginden guncel.
 """
 import argparse
 import json
@@ -69,13 +70,13 @@ def betik(js: str) -> str:
     return js
 
 
-def vitrin_betik(js: str) -> str:
-    """Ana sayfa yalnizca sitede yayimlanan JSON dosyalarini okuyabilir (goreli yol)."""
+def vitrin_betik(js: str, ad: str = "vitrin.js") -> str:
+    """Ana sayfa ve sunum yalnizca sitede yayimlanan JSON dosyalarini okuyabilir (goreli yol)."""
     istenen = set(re.findall(r'"api/tahmin/([\w-]+)\.json"', js))
     if not istenen or not istenen <= set(UCLAR):
-        raise SiteHatasi(f"vitrin.js: yayimlanmayan veri dosyasi isteniyor: {sorted(istenen - set(UCLAR))}")
+        raise SiteHatasi(f"{ad}: yayimlanmayan veri dosyasi isteniyor: {sorted(istenen - set(UCLAR))}")
     if re.search(r'["\'`]/api/', js):
-        raise SiteHatasi("vitrin.js: mutlak API yolu var")
+        raise SiteHatasi(f"{ad}: mutlak API yolu var")
     return js
 
 
@@ -90,6 +91,10 @@ def uret(cikti: Path = None, client=None, now: datetime = None) -> dict:
     (gecici / "static" / "vitrin.js").write_text(vitrin_betik((WEB / "vitrin.js").read_text(encoding="utf-8")),
                                                  encoding="utf-8")
     shutil.copyfile(WEB / "vitrin.css", gecici / "static" / "vitrin.css")
+    shutil.copyfile(WEB / "sunum.html", gecici / "sunum.html")
+    (gecici / "static" / "sunum.js").write_text(vitrin_betik((WEB / "sunum.js").read_text(encoding="utf-8"), "sunum.js"),
+                                                encoding="utf-8")
+    shutil.copyfile(WEB / "sunum.css", gecici / "static" / "sunum.css")
     (gecici / "analiz.html").write_text(sayfa((WEB / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     (gecici / "static" / "ana.js").write_text(betik((WEB / "ana.js").read_text(encoding="utf-8")), encoding="utf-8")
     shutil.copyfile(WEB / "ana.css", gecici / "static" / "ana.css")
