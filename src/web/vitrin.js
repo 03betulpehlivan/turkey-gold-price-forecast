@@ -15,8 +15,6 @@ const HAREKET_AZ = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const tl = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const yuzde = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const ondalik = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const ikiHane = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const kesir = (x) => ikiHane.format(x);
 const $ = (id) => document.getElementById(id);
 const asagi10 = (x) => Math.floor(x / 10) * 10;
 const yukari10 = (x) => Math.ceil(x / 10) * 10;
@@ -25,6 +23,14 @@ const yaz = (id, m) => { const el = $(id); if (el) el.textContent = m; };
 function tarih(s, secenek) {
   const [y, a, g] = s.split("-").map(Number);
   return new Date(y, a - 1, g).toLocaleDateString("tr-TR", secenek || { day: "numeric", month: "long" });
+}
+
+// Turkce sayi eki (bulunma): 6'sinda, 8'inde, 139'unda, 40'inda, 100'unde ...
+function ekInde(n) {
+  const birler = ["", "inde", "sinde", "ünde", "ünde", "inde", "sında", "sinde", "inde", "unda"];
+  const onlar = ["", "unda", "sinde", "unda", "ında", "sinde", "ında", "inde", "inde", "ında"];
+  const ek = n === 0 ? "ında" : n % 10 ? birler[n % 10] : n % 100 ? onlar[(n % 100) / 10] : n % 1000 ? "ünde" : "inde";
+  return `${n}'${ek}`;
 }
 
 // Sayi animasyonu: ogedeki eski degerden yenisine akarak gecer.
@@ -41,6 +47,13 @@ function say(el, hedef, bicim = (v) => tl.format(v), sure = 900) {
     if (p < 1) requestAnimationFrame(kare);
   };
   requestAnimationFrame(kare);
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function svgEl(ad, ozellik) {
+  const e = document.createElementNS(SVG, ad);
+  for (const [k, v] of Object.entries(ozellik || {})) e.setAttribute(k, v);
+  return e;
 }
 
 // ---------- Kahraman: vade secici, aralik, cetvel ----------
@@ -88,20 +101,59 @@ function kahraman(u, gunler) {
     dg.className = "degisim " + (fark > 0 ? "art" : fark < 0 ? "azal" : "");
   }
   kivilcim(gunler.slice(-30).map((g) => g.gercek));
+  piyasaDurumu(son, ufuk[1].gunluk_sigma_pct);
+  return { son, yarin: ufuk[1], hafta: ufuk[5] };
+}
 
-  const s = ufuk[1].gunluk_sigma_pct;
+// ---------- Piyasa durumu: yarin icin oynaklik tahmini, ibre ve dalga ----------
+const DURUM = {
+  sakin: { ad: "Sakin", alt: "Sakin bir gün bekleniyor; fiyat dar bir alanda kalabilir.", genlik: 4, boy: 80, sure: 5, titre: 0.8, titreSure: 4 },
+  normal: { ad: "Normal", alt: "Olağan bir gün bekleniyor.", genlik: 9, boy: 48, sure: 2.6, titre: 1.6, titreSure: 2.2 },
+  hareketli: { ad: "Hareketli", alt: "Hareketli bir gün bekleniyor; fiyat sert oynayabilir.", genlik: 15, boy: 30, sure: 1.2, titre: 3, titreSure: 0.9 },
+};
+
+function piyasaDurumu(son, s) {
   const durum = s < ESIK_SAKIN ? "sakin" : s <= ESIK_HAREKETLI ? "normal" : "hareketli";
-  yaz("durum-ad", { sakin: "Sakin", normal: "Normal", hareketli: "Hareketli" }[durum]);
+  const d = DURUM[durum];
+  const kart = $("fiyat-kart");
+  kart.dataset.durum = durum;
+  yaz("durum-ad", d.ad);
+  yaz("durum-alt", d.alt);
   const tipik = Math.round((son * s * 0.8) / 100 / 5) * 5;          // ortalama mutlak gunluk hareket ~ 0,8 x sigma
-  yaz("durum-alt", `Bir günde ortalama ${tl.format(tipik)} TL civarında oynama bekleniyor.`);
-  // ibre: sakin [-90,-30], normal [-30,30], hareketli [30,90] derece
+  const tlEl = $("durum-tl");
+  tlEl.dataset.v = 0;
+  setTimeout(() => say(tlEl, tipik, (v) => tl.format(Math.round(v)), 1600), 400);
+
+  // olcek cizgileri
+  const cizgi = $("g-cizgiler");
+  for (let a = 0; a <= 180; a += 10) {
+    const r = (a * Math.PI) / 180, uzun = a % 30 === 0, r1 = uzun ? 58 : 62, r2 = 68;
+    cizgi.appendChild(svgEl("line", { x1: 100 - r1 * Math.cos(r), y1: 105 - r1 * Math.sin(r), x2: 100 - r2 * Math.cos(r), y2: 105 - r2 * Math.sin(r), class: uzun ? "uzun" : "" }));
+  }
+  // ibre: sakin [-84,-30], normal [-30,30], hareketli [30,84] derece. Once tum kadranı tarar, sonra yerine oturur.
   const parca = (v, a, b, d1, d2) => d1 + ((Math.min(Math.max(v, a), b) - a) * (d2 - d1)) / (b - a);
   const aci = s < ESIK_SAKIN ? parca(s, 0.45, ESIK_SAKIN, -84, -30) : s <= ESIK_HAREKETLI
     ? parca(s, ESIK_SAKIN, ESIK_HAREKETLI, -30, 30) : parca(s, ESIK_HAREKETLI, 2.0, 30, 84);
-  document.querySelector(`.g-${durum}`).classList.add("aktif");
-  setTimeout(() => { $("ibre").style.transform = `rotate(${aci}deg)`; }, 350);
+  const ibre = $("ibre");
+  const titrek = ibre.querySelector(".ibre-titrek");
+  titrek.style.setProperty("--titre", `${d.titre}deg`);
+  titrek.style.setProperty("--titre-sure", `${d.titreSure}s`);
+  if (HAREKET_AZ) {
+    ibre.style.transform = `rotate(${aci}deg)`;
+  } else {
+    setTimeout(() => { ibre.style.transition = "transform .9s cubic-bezier(.4,0,.2,1)"; ibre.style.transform = "rotate(84deg)"; }, 300);
+    setTimeout(() => { ibre.style.transition = ""; ibre.style.transform = `rotate(${aci}deg)`; }, 1250);
+  }
+  setTimeout(() => document.querySelector(`.g-${durum}`).classList.add("aktif"), HAREKET_AZ ? 0 : 1600);
 
-  return { son, yarin: ufuk[1], hafta: ufuk[5] };
+  // dalga: sakin gunde yavas ve alcak, hareketli gunde hizli ve yuksek
+  const { genlik: A, boy: L } = d, orta = 22;
+  let yol = `M0 ${orta}`;
+  for (let x = 0; x < 240 + L; x += L) yol += ` Q${x + L / 4} ${orta - A} ${x + L / 2} ${orta} T${x + L} ${orta}`;
+  const dalga = $("dalga-yol");
+  dalga.setAttribute("d", yol);
+  dalga.style.setProperty("--dalga-boy", `${-L}px`);
+  dalga.style.setProperty("--dalga-sure", `${d.sure}s`);
 }
 
 let cetvelOge = {};
@@ -132,13 +184,6 @@ function cetvelGuncelle(ar, o) {
     lo.style.left = x(ar[0]); hi.style.left = x(ar[1]);
     lo.textContent = tl.format(asagi10(ar[0])); hi.textContent = tl.format(yukari10(ar[1]));
   }));
-}
-
-const SVG = "http://www.w3.org/2000/svg";
-function svgEl(ad, ozellik) {
-  const e = document.createElementNS(SVG, ad);
-  for (const [k, v] of Object.entries(ozellik || {})) e.setAttribute(k, v);
-  return e;
 }
 
 function kivilcim(seri) {
@@ -266,23 +311,10 @@ function grafik(gunlerTum, ay) {
   }
 }
 
-// ---------- Hesaplayici ----------
-// Has (saf altin) miktarlari yaklasiktir: ceyrek 1,754 g, yarim 3,508 g, tam 7,016 g, cumhuriyet 7,216 g; hepsi 22 ayar (0,916).
-const TURLER = [
-  { ad: "Gram altın", alt: "24 ayar", birim: "gram", has: 1, cip: [1, 5, 10, 20, 50, 100], ilk: 10, ust: 250 },
-  { ad: "Çeyrek", alt: "22 ayar", birim: "adet", has: 1.754 * 0.916, cip: [1, 2, 4, 10, 20], ilk: 1, ust: 50 },
-  { ad: "Yarım", alt: "22 ayar", birim: "adet", has: 3.508 * 0.916, cip: [1, 2, 4, 10], ilk: 1, ust: 50 },
-  { ad: "Tam", alt: "22 ayar", birim: "adet", has: 7.016 * 0.916, cip: [1, 2, 5, 10], ilk: 1, ust: 50 },
-  { ad: "Cumhuriyet", alt: "22 ayar", birim: "adet", has: 7.216 * 0.916, cip: [1, 2, 5, 10], ilk: 1, ust: 50 },
-  { ad: "Bilezik", alt: "22 ayar", birim: "gram", has: 0.916, cip: [5, 10, 20, 30, 50], ilk: 20, ust: 250 },
-  { ad: "Takı", alt: "14 ayar", birim: "gram", has: 0.585, cip: [2, 5, 10, 20], ilk: 5, ust: 250 },
-];
-let turSec = () => {};
-
+// ---------- Hesaplayici (gram altin) ----------
 function hesaplayici(k) {
   const giris = $("gram"), kaydir = $("gram-kaydir"), hata = $("gram-hata");
-  const turKutu = $("turler"), cipKutu = $("cipler");
-  let tur = TURLER[0];
+  const cipler = [...document.querySelectorAll(".cipler button")];
   const yari = Math.max(k.hafta.aralik80[1] - k.son, k.son - k.hafta.aralik80[0]) * 1.3;
   const bant = (id, ar) => {
     const el = $(id);
@@ -294,46 +326,20 @@ function hesaplayici(k) {
     const x = sayiOku();
     if (giris.value.trim() === "" || !Number.isFinite(x) || x < 0) { hata.hidden = false; return; }
     hata.hidden = true;
-    if (kaynak !== kaydir) kaydir.value = Math.min(tur.ust, Math.max(1, x));
-    kaydir.style.setProperty("--dolu", `${(100 * (kaydir.value - 1)) / (tur.ust - 1)}%`);
-    [...cipKutu.children].forEach((c) => c.classList.toggle("secili", Number(c.dataset.g) === x));
-    const has = x * tur.has;
-    say($("h-bugun"), has * k.son, (v) => `${tl.format(v)} TL`, 500);
-    yaz("h-yarin", `${tl.format(asagi10(has * k.yarin.aralik80[0]))} – ${tl.format(yukari10(has * k.yarin.aralik80[1]))} TL`);
-    yaz("h-hafta", `${tl.format(asagi10(has * k.hafta.aralik80[0]))} – ${tl.format(yukari10(has * k.hafta.aralik80[1]))} TL`);
-    yaz("has-not", tur.has === 1 ? "Gram altın neredeyse saf altındır."
-      : `${ondalik.format(x)} ${tur.birim} ${tur.ad.toLocaleLowerCase("tr-TR")} ≈ ${kesir(has)} gram saf altın (yaklaşık, işçilik hariç).`);
+    if (kaynak !== kaydir) kaydir.value = Math.min(250, Math.max(1, x));
+    kaydir.style.setProperty("--dolu", `${(100 * (kaydir.value - 1)) / 249}%`);
+    cipler.forEach((c) => c.classList.toggle("secili", Number(c.dataset.g) === x));
+    say($("h-bugun"), x * k.son, (v) => `${tl.format(v)} TL`, 500);
+    yaz("h-yarin", `${tl.format(asagi10(x * k.yarin.aralik80[0]))} – ${tl.format(yukari10(x * k.yarin.aralik80[1]))} TL`);
+    yaz("h-hafta", `${tl.format(asagi10(x * k.hafta.aralik80[0]))} – ${tl.format(yukari10(x * k.hafta.aralik80[1]))} TL`);
   };
   const degerYaz = (v, kaynak) => { giris.value = ondalik.format(Math.max(0, Math.round(v * 100) / 100)); guncelle(kaynak); };
-
-  TURLER.forEach((t, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    const ad = document.createElement("span"); ad.textContent = t.ad;
-    const alt = document.createElement("small"); alt.textContent = t.alt;
-    b.append(ad, alt);
-    b.addEventListener("click", () => turSec(i));
-    turKutu.appendChild(b);
-  });
-  turSec = (i) => {
-    tur = TURLER[i];
-    [...turKutu.children].forEach((b, j) => b.classList.toggle("secili", i === j));
-    yaz("birim-ad", tur.birim);
-    kaydir.max = tur.ust;
-    cipKutu.innerHTML = "";
-    tur.cip.forEach((g) => {
-      const c = document.createElement("button");
-      c.type = "button"; c.dataset.g = g; c.textContent = `${g} ${tur.birim}`;
-      c.addEventListener("click", () => degerYaz(g, c));
-      cipKutu.appendChild(c);
-    });
-    degerYaz(tur.ilk);
-  };
   giris.addEventListener("input", () => guncelle(giris));
   giris.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); degerYaz((sayiOku() || 0) + (e.key === "ArrowUp" ? 1 : -1)); }
   });
   kaydir.addEventListener("input", () => { giris.value = kaydir.value; guncelle(kaydir); });
+  cipler.forEach((c) => c.addEventListener("click", () => degerYaz(Number(c.dataset.g), c)));
   // Basili tutunca hizlanarak artar/azalir.
   const basiliTut = (dugme, adim) => {
     let zaman, hiz;
@@ -345,86 +351,9 @@ function hesaplayici(k) {
   };
   basiliTut($("azalt"), -1);
   basiliTut($("arttir"), 1);
-  turSec(0);
+  guncelle();
   bant("hb-yarin", k.yarin.aralik80);
   bant("hb-hafta", k.hafta.aralik80);
-}
-
-// ---------- Fiyat nasil olusur: ons x dolar simulatoru ----------
-function simulator(son, yon) {
-  const ons = $("sim-ons"), dolar = $("sim-dolar");
-  const isaretli = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}%${ondalik.format(Math.abs(v))}`;
-  const doldur = (el) => {
-    const v = Number(el.value), uc = 50 + (50 * v) / 10;
-    el.style.setProperty("--bas", `${Math.min(50, uc)}%`);
-    el.style.setProperty("--son", `${Math.max(50, uc)}%`);
-  };
-  const cubuk = (id, tutar) => {
-    const el = $(id), w = Math.min(50, (50 * Math.abs(tutar)) / (son * 0.11));
-    el.style.left = `${tutar >= 0 ? 50 : 50 - w}%`;
-    el.style.width = `${w}%`;
-    el.style.background = tutar >= 0 ? "var(--yesil)" : "var(--kirmizi)";
-  };
-  const hesapla = () => {
-    const o = Number(ons.value) / 100, d = Number(dolar.value) / 100;
-    doldur(ons); doldur(dolar);
-    yaz("sim-ons-yazi", isaretli(100 * o));
-    yaz("sim-dolar-yazi", isaretli(100 * d));
-    const onsEtki = son * o, dolarEtki = son * (1 + o) * d, yeni = son + onsEtki + dolarEtki;
-    say($("sim-gram"), yeni, (v) => tl.format(v), 350);
-    const fark = yeni - son, el = $("sim-fark");
-    el.textContent = Math.abs(fark) < 0.5 ? `Son kapanışla aynı (${tl.format(son)} TL)`
-      : `${fark > 0 ? "▲ +" : "▼ −"}${tl.format(Math.abs(fark))} TL (%${yuzde.format(Math.abs((100 * fark) / son))}) son kapanışa göre`;
-    el.className = "degisim " + (fark > 0.5 ? "art" : fark < -0.5 ? "azal" : "");
-    cubuk("katki-ons", onsEtki); cubuk("katki-dolar", dolarEtki);
-    yaz("katki-ons-tl", `${onsEtki >= 0 ? "+" : "−"}${tl.format(Math.abs(onsEtki))} TL`);
-    yaz("katki-dolar-tl", `${dolarEtki >= 0 ? "+" : "−"}${tl.format(Math.abs(dolarEtki))} TL`);
-    document.querySelectorAll("#senaryolar button").forEach((b) => b.classList.toggle("secili",
-      Number(b.dataset.o) === Number(ons.value) && Number(b.dataset.d) === Number(dolar.value)));
-  };
-  [ons, dolar].forEach((el) => el.addEventListener("input", hesapla));
-  document.querySelectorAll("#senaryolar button").forEach((b) => b.addEventListener("click", () => {
-    ons.value = b.dataset.o; dolar.value = b.dataset.d; hesapla();
-  }));
-  if (yon && yon.son) {
-    yaz("f-ons-deger", `bu sabah ${tl.format(yon.son.ons_usd)} $`);
-    yaz("f-dolar-deger", `bu sabah ${kesir(yon.son.kur)} TL`);
-  }
-  hesapla();
-
-  // Ons ve dolar, gram altindaki degisimin ne kadarini aciklar: 2015-2022 kapanis-kapanis getirileri,
-  // gunluk / 5 is gunu / 21 is gunu, ortusmeyen pencereler, korelasyonun karesi (R kare).
-  seciciKur($("aciklanan-secici"), (b) => {
-    const r = Number(b.dataset.r);
-    $("aciklanan-dolu").style.width = `${r}%`;
-    yaz("aciklanan-yazi", `%${r}`);
-  });
-}
-
-// ---------- Rehber: urunlerdeki saf altin ----------
-function ayarListe(son) {
-  const kutu = $("ayar-liste");
-  const satirlar = TURLER.map((t, i) => ({ i, ad: t.ad, alt: i === 0 ? "1 gram · 24 ayar" : t.birim === "adet" ? `1 adet · ${t.alt}` : `10 gram · ${t.alt}`,
-    has: i === 0 ? 1 : t.birim === "adet" ? t.has : 10 * t.has }));
-  const enCok = Math.max(...satirlar.map((r) => r.has));
-  kutu.innerHTML = "";
-  satirlar.forEach((r) => {
-    const d = document.createElement("div");
-    d.className = "ayar-satir";
-    d.tabIndex = 0;
-    d.setAttribute("role", "button");
-    d.title = "Hesaplayıcıda aç";
-    const ad = document.createElement("span"); ad.textContent = r.ad;
-    const alt = document.createElement("small"); alt.textContent = r.alt; ad.appendChild(alt);
-    const deger = document.createElement("b"); deger.textContent = `${kesir(r.has)} g · ${tl.format(r.has * son)} TL`;
-    const ray = document.createElement("div"); ray.className = "ayar-ray";
-    const dolu = document.createElement("i"); dolu.dataset.w = `${(100 * r.has) / enCok}%`; ray.appendChild(dolu);
-    d.append(ad, deger, ray);
-    const git = () => { turSec(r.i); $("hesap").scrollIntoView({ behavior: HAREKET_AZ ? "auto" : "smooth" }); };
-    d.addEventListener("click", git);
-    d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); git(); } });
-    kutu.appendChild(d);
-  });
 }
 
 // ---------- Karne ----------
@@ -464,99 +393,102 @@ function karne(yil, canli) {
   };
 }
 
-// ---------- Yon ipucu ----------
-// Gosterim gruplari kilitli YON_IPUCU_V1 kodundan gelir (4: guclu_yukselis, 3: yukselis, 0-2: belirsiz);
-// burada yalnizca sade etiketler var. Oranlar 2023-2026 sinavindaki gercek sayimlardir (JSON'da).
+// ---------- Yon tahmini ----------
+// Gruplar kilitli YON_IPUCU_V1 kodundan gelir (4: guclu_yukselis, 3: yukselis, 0-2: belirsiz). Her grubun dogru cikma
+// orani 2023-2026 sinavindaki gercek sayimlardan (JSON) hesaplanir: yukselis gruplarinda "yukseldi", belirsizde "yukselmedi".
 const GRUP = {
-  guclu_yukselis: { etiket: "Güçlü yükseliş sinyali", kisa: "güçlü yükseliş sinyali",
-    aciklama: "Gece dünyada olanlar gram altını yukarı itiyor." },
-  yukselis: { etiket: "Yükseliş sinyali", kisa: "yükseliş sinyali",
-    aciklama: "Gece dünyada olanlar gram altını biraz yukarı itiyor." },
-  belirsiz: { etiket: "Yükseliş sinyali yok", kisa: "yükseliş sinyali yok",
-    aciklama: "Gece dünyada gram altını yukarı itecek bir şey olmadı; düşme ihtimali biraz daha yüksek." },
+  guclu_yukselis: { etiket: "Güçlü yükseliş bekleniyor", sutun: "Güçlü yükseliş", yukari: true, renk: "#6fe0a2",
+    yuzdeAlt: "yükselme ihtimali", neden: "Gece ons ve dolardaki hareket gram altını güçlü şekilde yukarı itiyor." },
+  yukselis: { etiket: "Yükseliş bekleniyor", sutun: "Yükseliş", yukari: true, renk: "#8fdcae",
+    yuzdeAlt: "yükselme ihtimali", neden: "Gece ons ve dolardaki hareket gram altını yukarı itiyor." },
+  belirsiz: { etiket: "Yükseliş beklenmiyor", sutun: "Yükseliş beklenmiyor", yukari: false, renk: "#ef8f78",
+    yuzdeAlt: "düşüş ya da yatay ihtimali", neden: "Gece dünya piyasasında gram altını yukarı itecek bir hareket yok." },
 };
-const SUTUN_AD = ["Çok zayıf", "Zayıf", "Nötr", "Güçlü", "Çok güçlü"];
+const SIRA = ["belirsiz", "yukselis", "guclu_yukselis"];
 
-function istanbulBugun() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+function istanbulSimdi() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", hour12: false, weekday: "short" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { gun: `${p.year}-${p.month}-${p.day}`, saat: Number(p.hour) % 24, haftaSonu: p.weekday === "Sat" || p.weekday === "Sun" };
 }
 
-// Turkce sayi eki (bulunma): 6'sinda, 8'inde, 139'unda, 40'inda, 100'unde ...
-function ekInde(n) {
-  const birler = ["", "inde", "sinde", "ünde", "ünde", "inde", "sında", "sinde", "inde", "unda"];
-  const onlar = ["", "unda", "sinde", "unda", "ında", "sinde", "ında", "inde", "inde", "ında"];
-  const ek = n === 0 ? "ında" : n % 10 ? birler[n % 10] : n % 100 ? onlar[(n % 100) / 10] : n % 1000 ? "ünde" : "inde";
-  return `${n}'${ek}`;
+// Siradaki tahmin ne zaman: is gunu 09:00'dan once ise bugun, degilse sonraki hafta ici gun (07:30 civari).
+function siradaki(simdi, bugunKayitVar) {
+  if (!simdi.haftaSonu && simdi.saat < 9 && !bugunKayitVar) return "bugün sabah 07:30 civarında";
+  const [y, a, g] = simdi.gun.split("-").map(Number);
+  const d = new Date(y, a - 1, g);
+  do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6);
+  const ad = d.toLocaleDateString("tr-TR", { weekday: "long" });
+  return `${ad} sabah 07:30 civarında`;
+}
+
+function dogruOrani(gr) {
+  return gr ? (GRUP[gr.ad].yukari ? gr.yukseldi : gr.gun - gr.yukseldi) / gr.gun : null;
 }
 
 function yonKart(d) {
   const kart = $("yon-kart"), ozet = $("yon-ozet");
   const sinav = d && d.sinav;
   const son = d && d.son;
-  const bugun = istanbulBugun();
-  const onlu = (oran) => Math.round(10 * oran);
-  const noktalar = (yukari) => {
-    const kutu = $("yon-on");
-    kutu.innerHTML = "";
-    for (let i = 0; i < 10; i++) {
-      const s = document.createElement("span");
-      s.className = i < yukari ? "evet" : "hayir";
-      s.style.transitionDelay = `${i * 60}ms`;
-      kutu.appendChild(s);
-    }
-  };
+  const simdi = istanbulSimdi();
+  const bugunMu = !!son && son.hedef_gun === simdi.gun;
+  const sg = (ad) => (sinav && sinav.gruplar && sinav.gruplar[ad] ? { ad, ...sinav.gruplar[ad] } : null);
+  let oran = null;
 
   ozet.hidden = false;
   if (!son) {
     kart.dataset.grup = "bekliyor";
     ozet.dataset.grup = "bekliyor";
-    yaz("yon-ozet-yazi", "Yön ipucu her iş günü sabah yayımlanır");
-    yaz("yon-tarih", "Henüz ipucu yok");
-    yaz("yon-etiket", "İlk ipucu yakında");
-    yaz("yon-aciklama", "Yön ipucu her iş günü sabah 07:30 civarında, piyasa açılmadan önce yayımlanır.");
-    const iklim = onlu(sinav ? sinav.iklim : 0.55);
-    noktalar(iklim);
-    yaz("yon-on-yazi", `Ortalama bir günde: 10 günün yaklaşık ${ekInde(iklim)} gram altın yükseldi.`);
-    yaz("yon-neden", "Sabah, gece dünyada ons ve dolarda olanlara göre hesaplanan değeri dünkü kapanışla karşılaştırırız.");
+    yaz("yon-ozet-ust", "Yön tahmini");
+    yaz("yon-ozet-yazi", `İlk tahmin ${siradaki(simdi, false)}`);
+    yaz("yon-tarih", "Yön tahmini");
+    yaz("yon-etiket", "İlk tahmin yakında");
+    yaz("yon-aciklama", `Gram altının bugün yükselip yükselmeyeceği her iş günü sabah piyasa açılmadan önce burada. İlk tahmin ${siradaki(simdi, false)}.`);
+    yaz("yon-neden", "");
   } else {
     const g = GRUP[son.grup] || GRUP.belirsiz;
-    const sg = sinav && sinav.gruplar[son.grup];
-    const oran = sg ? sg.yukseldi / sg.gun : son.grup_yukselme_olasiligi;
-    const bugunMu = son.hedef_gun === bugun;
+    oran = dogruOrani(sg(son.grup)) ?? (g.yukari ? son.grup_yukselme_olasiligi : 1 - son.grup_yukselme_olasiligi);
+    const pct = Math.round(100 * oran), onda = Math.round(10 * oran);
     const gun = tarih(son.hedef_gun, { weekday: "long", day: "numeric", month: "long" });
     kart.dataset.grup = son.grup;
     ozet.dataset.grup = son.grup;
-    yaz("yon-ozet-yazi", `${bugunMu ? "Bugün için" : "Son"} yön ipucu: ${g.kisa}`);
-    yaz("yon-tarih", bugunMu ? `Bugün · ${gun}` : `Son ipucu · ${gun}`);
+    yaz("yon-ozet-ust", bugunMu ? "Bugün için yön tahmini" : `Son yön tahmini · ${tarih(son.hedef_gun)}`);
+    yaz("yon-ozet-yazi", g.etiket);
+    yaz("yon-ozet-yuzde", `%${pct}`);
+    yaz("yon-tarih", bugunMu ? `Bugün · ${gun}` : `Son tahmin · ${gun}`);
     yaz("yon-etiket", g.etiket);
-    yaz("yon-aciklama", g.aciklama);
-    noktalar(onlu(oran));
-    yaz("yon-on-yazi", son.grup === "belirsiz"
-      ? `Geçmişte böyle sabahların 10'unun yaklaşık ${ekInde(10 - onlu(oran))} gram altın gün sonunda yükselmedi.`
-      : `Geçmişte böyle sabahların 10'unun yaklaşık ${ekInde(onlu(oran))} gram altın gün sonunda yükseldi.`);
-    const neden = $("yon-neden");
-    neden.innerHTML = "";
-    const parca = (m, kalin) => { const e = document.createElement(kalin ? "b" : "span"); e.textContent = m; neden.appendChild(e); };
-    const b = son.bosluk_pct;
-    parca(`${tarih(son.onceki_gun, { day: "numeric", month: "long" })} kapanışı `); parca(`${tl.format(son.onceki_kapanis)} TL`, true);
-    parca(". Gece ons "); parca(`${tl.format(son.ons_usd)} $`, true); parca(", dolar "); parca(`${kesir(son.kur)} TL`, true);
-    parca(" olunca hesaplanan değer "); parca(`${tl.format(son.teorik)} TL`, true);
-    parca(Math.abs(b) < 0.05 ? ": neredeyse aynı." : `: dünkü kapanıştan %${yuzde.format(Math.abs(b))} ${b > 0 ? "yüksek" : "düşük"}.`);
-    parca(" Gram altın çoğu gün bu farkı kapatmaya doğru gider.");
+    yaz("yon-yuzde-alt", g.yuzdeAlt);
+    yaz("yon-aciklama", g.yukari
+      ? `Gram altının bugün gün sonunda yükselmesi bekleniyor. Bu sinyal geçmişte 10 günün ${ekInde(onda)} doğru çıktı.`
+      : `Bugün gram altının yatay kalması ya da düşmesi daha olası. Bu sinyal geçmişte 10 günün ${ekInde(onda)} doğru çıktı.`);
+    yaz("yon-neden", g.neden);
+    const b = Math.max(-1, Math.min(1, son.bosluk_pct / 2.5));
+    setTimeout(() => { $("baski-isaret").style.left = `${50 + 48 * b}%`; }, 500);
     const sonuc = $("yon-sonuc");
     if (son.gercek != null) {
       const fark = son.gercek - son.onceki_kapanis;
-      const dogru = (son.grup === "belirsiz") !== son.yukseldi;
+      const dogru = g.yukari === son.yukseldi;
       sonuc.hidden = false;
-      sonuc.className = "yon-sonuc " + (dogru ? "ok" : "no");
-      sonuc.textContent = `Sonuç: gün ${tl.format(son.gercek)} TL ile kapandı (${fark >= 0 ? "+" : "−"}${tl.format(Math.abs(fark))} TL). ` +
-        (dogru ? "İpucu doğru çıktı." : "Bu sefer ipucu tutmadı.");
+      sonuc.className = "yon-sonuc" + (dogru ? " ok" : "");
+      sonuc.textContent = `${dogru ? "✓ Doğru çıktı: " : ""}gün ${tl.format(son.gercek)} TL ile kapandı (${fark > 0 ? "▲ +" : fark < 0 ? "▼ −" : ""}${tl.format(Math.abs(fark))} TL).`;
+    }
+    if (!bugunMu) {
+      const sr = $("yon-sonraki");
+      sr.hidden = false;
+      sr.textContent = `Sıradaki tahmin: ${siradaki(simdi, false)}.`;
     }
   }
 
-  if (sinav) {
-    yaz("yon-sinav", `%${yuzde.format(sinav.isabet_pct)}`);
-    yaz("yon-hep", `%${yuzde.format(sinav.hep_yukari_pct)}`);
+  // 2023-2026: her sinyalin dogru cikma orani
+  const gruplar = SIRA.map(sg).filter(Boolean);
+  const kutu = $("sutunlar"), bilgi = $("sutun-bilgi");
+  if (gruplar.length === 3) {
+    const toplam = gruplar.reduce((t, x) => t + x.gun, 0);
+    const dogru = gruplar.reduce((t, x) => t + Math.round(dogruOrani(x) * x.gun), 0);
+    yaz("yon-sinav", `%${yuzde.format((100 * dogru) / toplam)}`);
+    yaz("yon-sinav-alt", `günde yön doğru (2023–2026, ${toplam} gün)`);
+  } else {
+    kutu.closest(".yon-gecmis").hidden = true;
   }
   const c = d && d.canli;
   if (c && c.puanlanan) {
@@ -566,47 +498,45 @@ function yonKart(d) {
     yaz("yon-canli", "Yeni");
     yaz("yon-canli-alt", "canlı kayıt 21 Aralık'ta başlıyor");
   }
-
-  // 2023-2026 sinavi: bes sinifin gun sonunda yukselme orani
-  const kutu = $("sutunlar"), bilgi = $("sutun-bilgi");
-  const siniflar = (d && d.siniflar) || [];
-  if (!siniflar.length) { kutu.closest(".yon-gecmis").hidden = true; return () => { $("yon-on").classList.add("gorundu"); }; }
-  const iklim = sinav ? sinav.iklim : 0.554;
-  kutu.style.setProperty("--iklim", `${186 * iklim}px`);
-  kutu.dataset.iklimYazi = `ortalama %${Math.round(100 * iklim)}`;
-  kutu.innerHTML = "";
-  const yuzdeYaz = (v) => `%${yuzde.format(Math.abs(v))} ${v < 0 ? "düşük" : "yüksek"}`;
   const metin = (x) => {
-    const a = x.bosluk_alt_pct, u = x.bosluk_ust_pct;
-    const aralik = a == null ? `${yuzdeYaz(u)} ya da daha aşağı` : u == null ? `${yuzdeYaz(a)} ya da daha yukarı`
-      : `${yuzdeYaz(a)} ile ${yuzdeYaz(u)} arası`;
-    return `${SUTUN_AD[x.sinif]} sinyal (hesaplanan değer dünkü kapanışa göre ${aralik}): ` +
-      `${x.gun} günün ${ekInde(x.yukseldi)} gram altın yükseldi (%${Math.round((100 * x.yukseldi) / x.gun)}).`;
+    const n = Math.round(dogruOrani(x) * x.gun);
+    return `"${GRUP[x.ad].sutun}" dediğimiz ${x.gun} günün ${ekInde(n)} altın gerçekten ${GRUP[x.ad].yukari ? "yükseldi" : "yükselmedi"}.`;
   };
-  const cubuklar = siniflar.map((x) => {
+  kutu.innerHTML = "";
+  const cubuklar = gruplar.map((x) => {
     const b = document.createElement("button");
     b.type = "button";
-    const buMu = son && son.sinif === x.sinif;
-    b.className = "sutun" + (x.sinif >= 3 ? " yuksek" : "") + (buMu ? " bugun" : "");
-    const oranYazi = document.createElement("b"); oranYazi.textContent = `%${Math.round((100 * x.yukseldi) / x.gun)}`;
-    const cubuk = document.createElement("i");
-    const ad = document.createElement("em"); ad.textContent = buMu ? (son.hedef_gun === bugun ? "bugün" : "son ipucu") : SUTUN_AD[x.sinif];
-    b.append(oranYazi, cubuk, ad);
+    const buMu = son && son.grup === x.ad;
+    b.className = "sutun" + (buMu ? " bugun" : "");
+    b.style.setProperty("--s-renk", GRUP[x.ad].renk);
+    const o = document.createElement("b"); o.textContent = `%${Math.round(100 * dogruOrani(x))}`;
+    const i = document.createElement("i");
+    const ad = document.createElement("em"); ad.textContent = buMu ? `${GRUP[x.ad].sutun}\n(${bugunMu ? "bugün" : "son tahmin"})` : GRUP[x.ad].sutun;
+    ad.style.whiteSpace = "pre-line";
+    b.append(o, i, ad);
     const goster = () => { bilgi.textContent = metin(x); kutu.querySelectorAll(".sutun").forEach((s) => s.classList.toggle("secili", s === b)); };
     b.addEventListener("mouseenter", goster);
     b.addEventListener("focus", goster);
     b.addEventListener("click", goster);
     b.setAttribute("aria-label", metin(x));
     kutu.appendChild(b);
-    return [cubuk, (100 * x.yukseldi) / x.gun];
+    return [i, 100 * dogruOrani(x)];
   });
+  const ilk = gruplar.find((x) => son && x.ad === son.grup) || gruplar[gruplar.length - 1];
+  if (ilk) bilgi.textContent = metin(ilk);
+
   let oynadi = false;
   return () => {
     if (oynadi) return;
     oynadi = true;
-    $("yon-on").classList.add("gorundu");
+    if (oran != null) {
+      $("yon-halka").style.strokeDashoffset = 326.73 * (1 - oran);
+      const y = $("yon-yuzde");
+      y.dataset.v = 0;
+      say(y, 100 * oran, (v) => `%${Math.round(v)}`, 1600);
+    }
     kutu.classList.add("gorundu");
-    cubuklar.forEach(([i, p], j) => setTimeout(() => { i.style.height = `${p}%`; }, j * 90));
+    cubuklar.forEach(([i, p], j) => setTimeout(() => { i.style.height = `${p}%`; }, j * 120));
   };
 }
 
@@ -660,10 +590,9 @@ function menu() {
 // ---------- Etkilesim: belirme ve parilti ----------
 function belirme(karneOyna, yonOyna) {
   const ogeler = document.querySelectorAll(".beli");
-  const ayarOyna = () => document.querySelectorAll(".ayar-ray i").forEach((i, j) => setTimeout(() => { i.style.width = i.dataset.w; }, j * 70));
   if (!("IntersectionObserver" in window) || HAREKET_AZ) {
     ogeler.forEach((o) => o.classList.add("gorundu"));
-    karneOyna(); yonOyna(); ayarOyna();
+    karneOyna(); yonOyna();
     return;
   }
   const g = new IntersectionObserver((kayitlar) => {
@@ -672,7 +601,6 @@ function belirme(karneOyna, yonOyna) {
       k.target.classList.add("gorundu");
       if (k.target.closest("#karne")) karneOyna();
       if (k.target.closest("#yon")) yonOyna();
-      if (k.target.classList.contains("ayar-kart")) ayarOyna();
       g.unobserve(k.target);
     });
   }, { threshold: 0.12 });
@@ -689,7 +617,7 @@ document.addEventListener("pointermove", (e) => {
 
 async function basla() {
   menu();
-  // Yon ipucu ayri okunur: dosya yoksa ya da bozuksa sayfanin geri kalani yine calisir.
+  // Yon tahmini ayri okunur: dosya yoksa ya da bozuksa sayfanin geri kalani yine calisir.
   const yonSoz = fetch(YON_UCU).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   try {
     const [u, yil, canli] = await Promise.all(UCLAR.map((url) => fetch(url).then((r) => {
@@ -704,10 +632,7 @@ async function basla() {
     let zaman;
     window.addEventListener("resize", () => { clearTimeout(zaman); zaman = setTimeout(() => grafik(gunler, ay), 150); });
     hesaplayici(k);
-    ayarListe(k.son);
-    const yon = await yonSoz;
-    simulator(k.son, yon);
-    belirme(karne(yil, canli), yonKart(yon));
+    belirme(karne(yil, canli), yonKart(await yonSoz));
   } catch (e) {
     yaz("ana-lo", "Veri şu an");
     yaz("ana-hi", "yüklenemedi");
