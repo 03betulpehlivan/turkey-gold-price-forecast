@@ -3,7 +3,9 @@
 # - 1, 3 ve 5 gunluk araliklari kaydeder. Kayit kurallari koddadir: ertesi is gunu 14:00 (Istanbul) oncesi,
 #   ayni gun icin tek kayit. Veri henuz yayimlanmadiysa kayit yapilmaz ve hata sayilmaz; sonraki deneme alir.
 # - Chronos modeli bir kez indirilir ve onbellekte tutulur; sonraki gunlerde Hugging Face'e baglanilmaz.
-# - Yalnizca research/tool/canli_aralik_log.csv dosyasini commit eder.
+# - Yarin icin yon ipucunu (src/tool/yon_ipucu.py, on kayit YON_IPUCU_V1) 09:00 (Istanbul) oncesi kaydeder;
+#   09:00'dan sonra kayit kural geregi alinmaz (kacan gun hata sayilmaz, sonradan eklenmez).
+# - Yalnizca research/tool/canli_aralik_log.csv ve research/tool/yon_ipucu_log.csv dosyalarini commit eder.
 # - Herkese acik siteyi (src/tool/site.py) uretir ve GitHub Pages'e yayimlar (ayri is, yalnizca Pages yetkisi).
 # Bu depoda gizli anahtar kullanan ve depoya yazan TEK gorev budur (tests/test_repo_hygiene.py denetler).
 # Yalnizca zamanlayici ve elle baslatma ile calisir; pull request ile tetiklenmez.
@@ -62,8 +64,11 @@ jobs:
         run: |
           bugun=$(TZ=Europe/Istanbul date +%F)
           n=$(awk -F, -v d="$bugun" 'NR>1 && $2==d' research/tool/canli_aralik_log.csv | wc -l)
-          if [ "$n" -ge 3 ]; then
-            echo "Bugunun ($bugun) kaydi zaten var; EVDS'ye baglanilmayacak."
+          y=0; [ -f research/tool/yon_ipucu_log.csv ] && y=$(awk -F, -v d="$bugun" 'NR>1 && $2==d' research/tool/yon_ipucu_log.csv | wc -l)
+          saat=$(TZ=Europe/Istanbul date +%-H)
+          if [ "$n" -ge 3 ]; then echo "karne_var=evet" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" -ge 3 ] && { [ "$y" -ge 1 ] || [ "$saat" -ge 9 ]; }; then
+            echo "Bugunun ($bugun) kaydi zaten var (yon ipucu: var ya da 09:00 gecti); EVDS'ye baglanilmayacak."
             echo "atla=evet" >> "$GITHUB_OUTPUT"
           fi
       - name: Bagimliliklar
@@ -84,15 +89,20 @@ jobs:
           done
           echo "EVDS'ye ulasilamadi; bu deneme kayitsiz biter, sonraki deneme alir (son denemede bekci denetler)."
           echo "veri=yok" >> "$GITHUB_OUTPUT"
-      - name: Chronos modeli (onbellek)
+      - name: Yon ipucu (09:00 oncesi)
         if: steps.kontrol.outputs.atla != 'evet' && steps.fiyat.outputs.veri != 'yok'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m src.tool.yon_ipucu kaydet
+      - name: Chronos modeli (onbellek)
+        if: steps.kontrol.outputs.atla != 'evet' && steps.fiyat.outputs.veri != 'yok' && steps.kontrol.outputs.karne_var != 'evet'
         id: hf
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
         with:
           path: ~/.cache/huggingface
           key: hf-amazon-chronos-bolt-small-v1
       - name: Karne kaydi (1, 3 ve 5 gun)
-        if: steps.kontrol.outputs.atla != 'evet' && steps.fiyat.outputs.veri != 'yok'
+        if: steps.kontrol.outputs.atla != 'evet' && steps.fiyat.outputs.veri != 'yok' && steps.kontrol.outputs.karne_var != 'evet'
         env:
           PYTHONIOENCODING: utf-8
           HF_HUB_OFFLINE: ${{ steps.hf.outputs.cache-hit == 'true' && '1' || '0' }}   # onbellekte varsa internete cikma
@@ -104,11 +114,13 @@ jobs:
         run: |
           set -e
           f=research/tool/canli_aralik_log.csv
-          if git diff --quiet -- "$f"; then echo "Yeni kayit yok."; exit 0; fi
+          g=research/tool/yon_ipucu_log.csv
+          if [ -z "$(git status --porcelain -- "$f" "$g")" ]; then echo "Yeni kayit yok."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- "$f"
-          git commit -q -m "Ileriye donuk karne (bulut): 1/3/5 gun araliklari" -- "$f"
+          if [ -f "$g" ]; then git add -- "$g"; fi
+          git commit -q -m "Ileriye donuk karne (bulut): 1/3/5 gun araliklari ve yon ipucu"
           url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           for n in 1 2 3; do
             if git pull -q --rebase "$url" main && git push -q "$url" HEAD:main; then echo "Kayit gonderildi."; exit 0; fi

@@ -1,0 +1,69 @@
+{
+ "protocol_id": "YON_IPUCU_V1",
+ "created_at_utc": "2026-12-19T19:55:51+00:00",
+ "soru": "Sabah bilinen 'bosluk' (gece ons x kur teorik fiyati ile son gram kapanisi arasindaki fark), o gunun gram altin kapanisinin onceki kapanistan yuksek olup olmayacagini 'her gun ayni olasilik' (iklim) tahmininden daha iyi bilir mi? Ileriye donuk, canli.",
+ "kaynak": {
+  "protokol": "FINAL_EXAM_PHYS_V1 (on kayitli, 14.10.2026, tek seferlik 2023-2026 sinavi)",
+  "on_kayit_md5": "9bedf0f030ad99e363f13d198cbdadb5",
+  "tahminler": "research/final_exam_phys_v1/predictions.csv",
+  "tahminler_md5": "276b2ba7dc4f26fb6092bd546e22bc8c",
+  "model": "Bosluk: y = a + b x bosluk (physical_eval.build_frame tanimi); son pencere (14) katsayilari donduruldu",
+  "not": "Sinavin birincil olcutu (TL hata) DAHA_KOTU cikti. Yon sonuclari sinav sonrasinda kayitli tahminlerden okundu (%64,8 isabet, hep-yukari %56,1, n=862). Bu nedenle 2023-2026 bu kural icin artik bagimsiz sinav DEGILDIR; esikler ve olasiliklar o donemden alindi. Bagimsiz kanit yalnizca bu ileriye donuk kayittan gelir."
+ },
+ "kural": {
+  "A": 0.00303656,
+  "B": 0.478723,
+  "sinirlar": [
+   -0.014346,
+   -0.004392,
+   0.001418,
+   0.00712
+  ],
+  "sinav_yukselen": [
+   75,
+   78,
+   76,
+   116,
+   139
+  ],
+  "sinav_gun": [
+   175,
+   175,
+   174,
+   175,
+   175
+  ],
+  "iklim": "484/874",
+  "gosterim": {
+   "4": "guclu_yukselis",
+   "3": "yukselis",
+   "0-2": "belirsiz"
+  },
+  "tanimlar": {
+   "onceki_kapanis": "TCMB EVDS fiziki gram altin kapanisi (TL/gr), hedeften onceki islem gunu",
+   "ons": "Yahoo GC=F gunluk kapanis; tarih >= onceki islem gunu ve < hedef gun (en son)",
+   "kur": "Yahoo USDTRY=X gunluk cubugu; tarih == hedef gun",
+   "teorik": "ons x kur / 31,1035",
+   "bosluk": "ln(teorik) - ln(onceki_kapanis)",
+   "skor": "A + B x bosluk; sinif = skorun sinirlara gore dilimi (0-4); olasilik = sinav_yukselen/sinav_gun"
+  },
+  "son_saat_istanbul": 9,
+  "kayit_kurali": "hedef gunun kendisinde, 09:00 (Istanbul) oncesi; is gunu (hafta sonu ve TATILLER disi); ayni gun tek kayit; tanima uymayan/bayat veride kayit yok; kacan gun sonradan eklenmez; kayit dosyasi yalnizca sonuna eklenir, satir SHA-256 ozetli",
+  "hedef": "yukseldi = hedef gun kapanisi > onceki_kapanis (EVDS; esitlik yukselis sayilmaz)"
+ },
+ "degerlendirme": {
+  "zaman": "puanlanmis (ozeti dogru, gercek kapanisi yayimlanmis) ilk 250 kayit dolunca, TEK SEFER; ara hukum yok",
+  "birincil": "Brier beceri skoru BSS = 1 - Brier(olasilik) / Brier(iklim=484/874)",
+  "basari": "BSS > 0 VE gunluk kayip farki (iklim - ipucu) icin hareketli blok bootstrap (blok 5, 5000 tekrar, tohum 20261219) %95 GA alt siniri > 0",
+  "ikincil_karar_disi": [
+   "gosterim gruplarina gore yukselen gun orani",
+   "isabet (olasilik>0,5 yukselir)",
+   "kacan gun sayisi"
+  ],
+  "guc_notu": "Sinav ici BSS ~0,09 (iyimser). Bu etkide basari olasiligi ~%85 (250 gun), ~%60 (120 gun); 250 bu yuzden secildi.",
+  "ara_gosterim": "Sitede canli sayilar betimleyici olarak gosterilir; hukum degildir."
+ },
+ "kayit_dosyasi": "research/tool/yon_ipucu_log.csv",
+ "code_md5": "037a377b6c6f2f771602d3a117a0015f",
+ "kod": "src/tool/yon_ipucu.py (on kayittan sonra degismez; src/audit.py check_yon_ipucu denetler)"
+}

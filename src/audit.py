@@ -308,6 +308,42 @@ def check_karne(root: Path) -> list:
     return out
 
 
+YON = "research/tool/yon_ipucu_log.csv"
+YON_KOD = "src/tool/yon_ipucu.py"
+
+
+def check_yon_ipucu(root: Path) -> list:
+    """Yon ipucu (YON_IPUCU_V1): kod on kayittaki ozetle ayni, satir ozetleri dogru, kayit yalnizca sona eklenmis."""
+    d = _read_prereg(root, "YON_IPUCU_V1")
+    if d is None:
+        return [(WARN, "YON_IPUCU_V1", "on kayit yok")]
+    out = []
+    kod = root / YON_KOD
+    ok = kod.exists() and hashlib.md5(_norm(kod.read_bytes())).hexdigest() == d.get("code_md5")
+    out.append((OK if ok else FAIL, "YON_IPUCU_V1 kod kilidi", "kod on kayitla ayni" if ok else "KILITLI KOD DEGISMIS"))
+    p = root / YON
+    if not p.is_file():
+        return out + [(OK, "YON_IPUCU_V1 kayit", "henuz kayit yok")]
+    from src.tool import yon_ipucu as yi
+    log = yi.oku(p)
+    bozuk = int((~yi.dogrula(log)).sum()) if len(log) else 0
+    cift = int(log["hedef_gun"].duplicated().sum()) if len(log) else 0
+    out.append((FAIL if bozuk or cift else OK, "YON_IPUCU_V1 satir ozetleri",
+                f"{bozuk} ozet tutmuyor, {cift} tekrar eden gun" if bozuk or cift else f"{len(log)} satirin ozeti dogru"))
+    onceki, ihlal = b"", []
+    for h in _versions(root, YON):
+        v = _show(root, h, YON)
+        v = b"" if v is None else _norm(v)
+        if not v.startswith(onceki):
+            ihlal.append(h[:7])
+        onceki = v
+    if not _norm(p.read_bytes()).startswith(onceki):
+        ihlal.append("calisma kopyasi")
+    out.append((FAIL if ihlal else OK, "YON_IPUCU_V1 kayit gecmisi",
+                f"gecmis satir degismis: {ihlal[:3]}" if ihlal else "yalnizca sona eklenmis"))
+    return out
+
+
 def check_closures(root: Path) -> list:
     """Kapatilan canli deneyler (registry 'closed' olayi): kapanistan sonra o protokol icin baska olay yok ve kayit
     dosyasi kapanistaki parmak iziyle ayni (tek satir eklense de, puanlansa da HATA)."""
@@ -334,7 +370,7 @@ def check_closures(root: Path) -> list:
 def run_all(root: Path = None) -> list:
     root = Path(root or ROOT)
     res = []
-    for fn in (check_registry, check_locks, check_logs, check_history, check_closures, check_karne, check_hygiene):
+    for fn in (check_registry, check_locks, check_logs, check_history, check_closures, check_karne, check_yon_ipucu, check_hygiene):
         try:
             res += fn(root)
         except Exception as e:  # denetimin kendisi coktuyse bu bir HATA'dir
