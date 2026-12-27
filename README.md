@@ -119,14 +119,12 @@ Her kare bir iş günüdür. 2026'daki 243 iş gününün 190'ında fiyat %80 ar
 ## Sistem nasıl çalışıyor?
 
 ```mermaid
-flowchart LR
-    V["Veri<br/>TCMB EVDS<br/>günlük kapanış fiyatı"] --> G["Günlük değişim<br/>fiyat yüzde kaç oynadı?"]
-    G --> M["Model<br/>son 750 iş gününden<br/>öğrenir"]
-    M --> A["Aralık<br/>%80 ve %95 sınırları"]
-    A --> K["Kayıt<br/>fiyat belli olmadan"]
-    K --> S["Site<br/>yayımlanır"]
-    K --> P["Karne<br/>fiyat açıklanınca<br/>puanlanır"]
-    P --> S
+flowchart TD
+    V["Veri: TCMB EVDS'den günlük kapanış fiyatı"] --> M["Model: son 750 iş gününün değişimlerinden öğrenir"]
+    M --> A["Aralık: %80 ve %95 sınırları hesaplanır"]
+    A --> K["Kayıt: tahmin, fiyat belli olmadan saklanır"]
+    K --> S["Site: tahmin yayımlanır"]
+    K --> P["Karne: fiyat açıklanınca puanlanır"]
 ```
 
 1. **Veriyi alır.** Her iş günü Türkiye Cumhuriyet Merkez Bankası'nın EVDS sisteminden gram altının Borsa İstanbul kapanış fiyatı indirilir.
@@ -232,10 +230,10 @@ Fiyat sert hareket etmeye başlayınca sistem aralığı kendiliğinden genişle
 Aralık tahmininden ayrı olarak, site her iş günü sabahı "altın bugün yükselir mi?" sorusuna da cevap verir. Borsa İstanbul akşam kapanır, ama ons altın ve dolar gece boyunca alınıp satılmaya devam eder. Gram altın bu gece hareketini çoğu zaman ertesi gün yansıtır.
 
 ```mermaid
-flowchart LR
-    A["Akşam<br/>gram altın kapanır"] --> B["Gece<br/>ons ve dolar değişir"]
-    B --> C["Sabah<br/>ons × dolar ÷ 31,1035"]
-    C --> D{"Dünkü kapanışa<br/>göre nerede?"}
+flowchart TD
+    A["Akşam: gram altın Borsa İstanbul'da kapanır"] --> B["Gece: ons altın ve dolar değişmeye devam eder"]
+    B --> C["Sabah: ons × dolar ÷ 31,1035 hesaplanır"]
+    C --> D{"Dünkü kapanışa göre nerede?"}
     D -- "Belirgin yüksek" --> E["Güçlü yükseliş"]
     D -- "Yakın ya da biraz yüksek" --> F["Yükseliş"]
     D -- "Daha düşük" --> G["Yükseliş beklenmiyor"]
