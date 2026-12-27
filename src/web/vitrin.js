@@ -40,6 +40,14 @@ function ekInde(n) {
   return `${n}'${ek}`;
 }
 
+// Turkce iyelik eki: 28'i, 24'ü, 76'sı, 30'u, 190'ı ...
+function ekI(n) {
+  const birler = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+  const onlar = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+  const ek = n === 0 ? "ı" : n % 10 ? birler[n % 10] : n % 100 ? onlar[(n % 100) / 10] : n % 1000 ? "ü" : "i";
+  return `${n}'${ek}`;
+}
+
 // Sayi animasyonu: ogedeki eski degerden yenisine akarak gecer.
 function say(el, hedef, bicim = (v) => tl.format(v), sure = 900) {
   if (!el) return;
@@ -87,8 +95,8 @@ function kahraman(u, gunler) {
     setTimeout(() => { baslik.textContent = VADE_AD[h]; baslik.classList.remove("degisiyor"); }, 220);
     say($("ana-lo"), asagi10(x.aralik80[0]), (v) => tl.format(Math.round(v / 10) * 10));
     say($("ana-hi"), yukari10(x.aralik80[1]), (v) => tl.format(Math.round(v / 10) * 10));
-    yaz("ana-alt", `${tarih(x.hedef_gun_yaklasik, { weekday: "long", day: "numeric", month: "long" })} için beklenen aralık. ` +
-      "Geçmişte 10 benzer günün 8'inde fiyat bu aralıkta kaldı.");
+    yaz("ana-alt", `${tarih(x.hedef_gun_yaklasik, { weekday: "long", day: "numeric", month: "long" })} günü fiyatın bu iki sayı arasında kapanmasını bekliyoruz. ` +
+      "Geçmişte böyle 10 tahminin yaklaşık 8'i tuttu.");
     cetvelGuncelle(x.aralik80, olcek);
   };
   dugmeler.forEach((b) => b.addEventListener("click", () => sec(Number(b.dataset.ufuk))));
@@ -108,26 +116,25 @@ function kahraman(u, gunler) {
     dg.className = "degisim " + (fark > 0 ? "art" : fark < 0 ? "azal" : "");
   }
   kivilcim(gunler.slice(-30).map((g) => g.gercek));
-  piyasaDurumu(son, ufuk[1].gunluk_sigma_pct, u);
+  piyasaDurumu(son, ufuk[1].gunluk_sigma_pct);
   return { son, gun: u.bilgi_gunu, ufuklar: u.ufuklar };
 }
 
 // ---------- Piyasa durumu: yarin icin oynaklik tahmini, ibre ve dalga ----------
 const DURUM = {
-  sakin: { ad: "Sakin", alt: "Sakin bir gün bekleniyor; fiyat dar bir alanda kalabilir.", genlik: 4, boy: 80, sure: 5, titre: 0.8, titreSure: 4 },
+  sakin: { ad: "Sakin", alt: "Sakin bir gün bekleniyor.", genlik: 4, boy: 80, sure: 5, titre: 0.8, titreSure: 4 },
   normal: { ad: "Normal", alt: "Olağan bir gün bekleniyor.", genlik: 9, boy: 48, sure: 2.6, titre: 1.6, titreSure: 2.2 },
-  hareketli: { ad: "Hareketli", alt: "Hareketli bir gün bekleniyor; fiyat sert oynayabilir.", genlik: 15, boy: 30, sure: 1.2, titre: 3, titreSure: 0.9 },
+  hareketli: { ad: "Hareketli", alt: "Hareketli bir gün bekleniyor.", genlik: 15, boy: 30, sure: 1.2, titre: 3, titreSure: 0.9 },
 };
 
-function piyasaDurumu(son, s, u) {
+function piyasaDurumu(son, s) {
   const durum = s < ESIK_SAKIN ? "sakin" : s <= ESIK_HAREKETLI ? "normal" : "hareketli";
   const d = DURUM[durum];
   const kart = $("fiyat-kart");
   kart.dataset.durum = durum;
   yaz("durum-ad", d.ad);
-  const p = u.hareketli_olasiligi_pct, esik = u.esik_pct;
-  yaz("durum-alt", d.alt + (p != null && esik ? ` Fiyatın ${tl.format(Math.round((son * esik) / 1000) * 10)} TL'den fazla oynama ihtimali 10'da ${Math.max(1, Math.round(p / 10))}.` : ""));
   const tipik = Math.round((son * s * 0.8) / 100 / 5) * 5;          // ortalama mutlak gunluk hareket ~ 0,8 x sigma
+  yaz("durum-alt", `${d.alt} Böyle günlerde fiyat ortalama bu kadar artar ya da azalır.`);
   const tlEl = $("durum-tl");
   tlEl.dataset.v = 0;
   setTimeout(() => say(tlEl, tipik, (v) => tl.format(Math.round(v)), 1600), 400);
@@ -182,15 +189,16 @@ function cetvelKur(son, o) {
   const et = document.createElement("span");
   et.textContent = `son kapanış ${tl.format(son)}`;
   s.appendChild(et);
-  cetvelOge = { bant, lo: yeni("cetvel-uc", { left: x(son) }), hi: yeni("cetvel-uc", { left: x(son) }), x, o };
+  cetvelOge = { bant, lo: yeni("cetvel-uc", { left: x(son) }), hi: yeni("cetvel-uc", { left: x(son) }), x, o, son };
 }
 function cetvelGuncelle(ar, o) {
-  const { bant, lo, hi, x } = cetvelOge;
+  const { bant, lo, hi, x, son } = cetvelOge;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     bant.style.left = x(ar[0]);
     bant.style.width = `${(100 * (ar[1] - ar[0])) / (o.max - o.min)}%`;
     lo.style.left = x(ar[0]); hi.style.left = x(ar[1]);
-    lo.textContent = tl.format(asagi10(ar[0])); hi.textContent = tl.format(yukari10(ar[1]));
+    const uc = (v, yuvarla) => { const y = (100 * (v - son)) / son; return [tl.format(yuvarla(v)), oge("small", "", `${y < 0 ? "−" : "+"}%${yuzde.format(Math.abs(y))}`)]; };
+    lo.replaceChildren(...uc(ar[0], asagi10)); hi.replaceChildren(...uc(ar[1], yukari10));
   }));
 }
 
@@ -325,21 +333,41 @@ function donemOzeti(gunler) {
   const son = gunler[gunler.length - 1];
   const fark = (g) => {
     const o = (100 * (son.gercek - g.gercek)) / g.gercek;
-    return { m: `${o > 0 ? "▲" : o < 0 ? "▼" : "—"} %${yuzde.format(Math.abs(o))}`, s: o > 0 ? "art" : o < 0 ? "azal" : "" };
+    return { m: o ? `%${yuzde.format(Math.abs(o))} ${o > 0 ? "arttı" : "azaldı"}` : "Değişmedi", s: o > 0 ? "art" : o < 0 ? "azal" : "" };
   };
   const once = (n) => gunler[Math.max(0, gunler.length - 1 - n)];
   const buyuk = gunler.reduce((a, b) => (b.gercek > a.gercek ? b : a));
   const kucukGun = gunler.reduce((a, b) => (b.gercek < a.gercek ? b : a));
   const kisa = (g) => tarih(g.tarih, { day: "numeric", month: "long" });
+  const gecis = (g) => `${tl.format(g.gercek)} TL → ${tl.format(son.gercek)} TL`;
   const kutular = [
-    ["Son 1 hafta", fark(once(5)), `${tl.format(once(5).gercek)} TL'den`],
-    ["Son 1 ay", fark(once(21)), `${tl.format(once(21).gercek)} TL'den`],
-    ["Yıl başından beri", fark(gunler[0]), `${tl.format(gunler[0].gercek)} TL'den`],
+    ["Son 1 haftada", fark(once(5)), gecis(once(5))],
+    ["Son 1 ayda", fark(once(21)), gecis(once(21))],
+    ["Yılın başından beri", fark(gunler[0]), gecis(gunler[0])],
     ["Yılın en yükseği", { m: `${tl.format(buyuk.gercek)} TL`, s: "" }, kisa(buyuk)],
     ["Yılın en düşüğü", { m: `${tl.format(kucukGun.gercek)} TL`, s: "" }, kisa(kucukGun)],
   ];
   kutu.innerHTML = "";
   kutular.forEach(([ad, d, alt]) => kutu.appendChild(oge("div", "kart cam ozet-kutu", [oge("small", "", ad), oge("b", d.s, d.m), oge("span", "", alt)])));
+}
+
+// ---------- Araligin genisligi: yarin, siradan gun, yilin en dar ve en genis gunu (yari genislik, onceki kapanisa gore %) ----------
+function genislikler(u, gunler) {
+  const kutu = $("genisler");
+  const g = gunler.slice(1).map((d, i) => ({ tarih: d.tarih, tl: (d.hi80 - d.lo80) / 2, y: (50 * (d.hi80 - d.lo80)) / gunler[i].gercek })).sort((a, b) => a.y - b.y);
+  const x = u.ufuklar.find((v) => v.ufuk_gun === 1);
+  if (!x || g.length < 20) { $("genis-kart").hidden = true; return null; }
+  const yarin = { tl: (x.aralik80[1] - x.aralik80[0]) / 2, y: (50 * (x.aralik80[1] - x.aralik80[0])) / u.son_kapanis };
+  const enCok = g[g.length - 1], kisa = (d) => tarih(d.tarih);
+  const satirlar = [["Yarın için", "", yarin, "yarin"], ["Yılın en dar günü", kisa(g[0]), g[0], ""],
+    ["Sıradan bir gün", "", g[Math.floor(g.length / 2)], ""], ["Yılın en geniş günü", kisa(enCok), enCok, "genis"]];
+  const cub = satirlar.map(([ad, alt, d, s]) => {
+    const c = oge("i", "");
+    kutu.appendChild(oge("div", `gs ${s}`, [oge("span", "gs-ad", [ad, alt ? oge("small", "", alt) : null]), oge("div", "gs-ray", [c]),
+      oge("b", "", [`±%${yuzde.format(d.y)}`, oge("small", "", `±${tl.format(Math.round(d.tl / 5) * 5)} TL`)])]));
+    return [c, Math.max(4, (100 * d.y) / enCok.y)];
+  });
+  return () => cub.forEach(([c, w], i) => setTimeout(() => { c.style.width = `${w}%`; }, i * 140));
 }
 
 // ---------- Hesaplayici: gram ya da TL; 1, 3 ve 5 is gunu; %80 / %95 ----------
@@ -543,31 +571,39 @@ function aylar(gunler) {
   return () => sut.forEach(([d, o], i) => setTimeout(() => { d.style.height = `${100 * o}%`; }, i * 60));
 }
 
-function canliVadeler(canli) {
+function canliVadeler(canli, y) {
   const kutu = $("vadeler");
   yaz("canli-bas", tarih(canli.baslangic));
   kutu.innerHTML = "";
   const cub = canli.ufuklar.filter((u) => u.puanlanan).map((u) => {
     const d = oge("i", "");
     kutu.appendChild(oge("div", "vade-satir", [
-      oge("div", "vade-ust", [oge("span", "", VADE_KISA[u.ufuk_gun] || `${u.ufuk_gun} iş günü sonra`), oge("b", "", `${u.tuttu80} / ${u.puanlanan} tuttu`)]),
-      oge("div", "vade-ray", [d])]));
+      oge("div", "vade-ust", [oge("span", "", VADE_KISA[u.ufuk_gun] || `${u.ufuk_gun} iş günü sonra`), oge("b", "", `${u.puanlanan} tahminin ${ekI(u.tuttu80)} tuttu`)]),
+      oge("div", "vade-ray", [d]), sinavTutma(y, u.ufuk_gun) ? oge("small", "vade-sinav", `2023–2026 testinde: %${sinavTutma(y, u.ufuk_gun)}`) : null]));
     return [d, u.tuttu80 / u.puanlanan];
   });
   return () => cub.forEach(([d, o], i) => setTimeout(() => { d.style.width = `${100 * o}%`; }, i * 150));
 }
 
-function karne(yil, canli, gunler) {
+const sinavTutma = (y, h) => { const u = y && Array.isArray(y.ufuklar) && y.ufuklar.find((v) => v.ufuk_gun === h); return u ? Math.round(u.final.tutma80) : null; };
+
+function karne(yil, canli, gunler, y) {
   const p = canli.ufuklar.reduce((t, u) => t + u.puanlanan, 0);
   const t = canli.ufuklar.reduce((s, u) => s + u.tuttu80, 0);
   const yilSayi = $("s-yil"), canliSayi = $("s-canli");
   yilSayi.dataset.v = 0;
   canliSayi.dataset.v = 0;
-  yaz("s-yil-alt", `${yil.yil} yılında ${yil.gun} iş gününün ${ekInde(yil.aralik80_tuttu)} fiyat, bir gün önceden çizilen aralıkta kaldı.`);
-  yaz("s-canli-alt", `canlı tahmin tuttu. Hepsi ${tarih(canli.baslangic)} tarihinden beri, fiyat belli olmadan önce kaydedildi.`);
+  yaz("s-yil-ust", `Geçmişle test · ${yil.yil}`);
+  yaz("s-yil-alt", `${yil.gun} iş gününün ${ekInde(yil.aralik80_tuttu)} fiyat aralıkta kaldı. Model her gün yalnızca önceki fiyatları gördü.`);
+  yaz("s-canli-alt", `${tarih(canli.baslangic)}'den beri, fiyat belli olmadan kaydettiğimiz ${p} tahminin ${ekI(t)} tuttu.`);
+  if (sinavTutma(y, 1)) {
+    yaz("s-sinav", `%${sinavTutma(y, 1)}`);
+    yaz("s-sinav-alt", `Yarın için %${sinavTutma(y, 1)}, 3\u00a0gün sonrası için %${sinavTutma(y, 3)}, 5\u00a0gün sonrası için %${sinavTutma(y, 5)} tuttu. Modeli seçerken bu yılları kullanmadık.`);
+    $("halka-sinav").dataset.oran = sinavTutma(y, 1) / 100;
+  }
   $("halka-yil").dataset.oran = yil.aralik80_pct / 100;
   $("halka-canli").dataset.oran = p ? t / p : 0;
-  const oynat = { takvim: takvim(gunler, yil.yil), ay: aylar(gunler), vade: canliVadeler(canli) };
+  const oynat = { takvim: takvim(gunler, yil.yil), ay: aylar(gunler), vade: canliVadeler(canli, y) };
   oynat.stat = () => {
     say(yilSayi, yil.aralik80_pct, (v) => `%${Math.round(v)}`, 1400);
     say(canliSayi, t, (v) => `${Math.round(v)} / ${p}`, 1400);
@@ -612,10 +648,12 @@ function yarisma(y) {
     yaz("sm-ad", kaz[0]);
     yaz("sm-ne", kaz[2]);
     yaz("sm-tuttu", `%${Math.round(f.tutma80)}`);
-    $("sm-tuttu-alt").replaceChildren("tuttu", document.createElement("br"), `(2023–2026, ${tl.format(f.gun)} gün)`);
-    yaz("sm-dar", `%${Math.round(100 * (1 - f.genislik80 / u.sabit.final.genislik80))}`);
+    yaz("sm-tuttu-alt", `isabet: ${tl.format(f.gun)} iş gününde fiyat bu oranda aralıkta kaldı (2023–2026)`);
+    const dar = Math.round(100 * (1 - f.genislik80 / u.sabit.final.genislik80));
+    yaz("sm-dar", `%${dar}`);
+    yaz("sm-dar-alt", `daha dar aralık: basit yöntem 100 TL'lik aralık verirken bu model ${100 - dar} TL veriyor`);
     yaz("sm-iyi", `%${Math.round(a.iyilesme_pct)}`);
-    $("sm-iyi-alt").replaceChildren("daha iyi puan", document.createElement("br"), a.p_degeri < 0.05 ? "(fark tesadüf değil)" : "(fark tesadüf olabilir)");
+    yaz("sm-iyi-alt", `daha iyi puan. ${a.p_degeri < 0.05 ? "Bu kadar fark tesadüfen zor çıkar" : "Fark tesadüf olabilir"}`);
 
     const iyi = (m) => 100 * (1 - m.puan / temel.puan);
     const sirali = u.modeller.filter((m) => m.uygun).sort((p, q) => p.puan - q.puan)
@@ -663,20 +701,6 @@ function gunTablosu(yil, gunler) {
       oge("td", "gt-95", `${tl.format(d.lo95)} – ${tl.format(d.hi95)}`), oge("td", "gt-g", tl.format(d.gercek)),
       oge("td", "", [oge("span", `gt-s ${s}`, s === "tut" ? "✓ tuttu" : s === "az" ? "%95 tuttu" : "dışında")])]);
   }));
-}
-
-function rakamlar(y) {
-  const kutu = $("rakamlar");
-  if (!y || !Array.isArray(y.ufuklar) || !y.ufuklar.length) { kutu.hidden = true; return null; }
-  const a = y.ufuklar[0].anlamlilik;
-  const liste = [[y.model_sayisi, "model yarıştı"], [y.ufuklar.length, "ayrı vade: 1, 3 ve 5 gün"],
-    [a.secim.gun + a.final.gun, "iş gününde denendi"], [700, "otomatik test, kod her değiştiğinde çalışır"]];
-  const sayilar = liste.map(([n, m], i) => {
-    const b = oge("b", "", "0");
-    kutu.appendChild(oge("div", "", [b, oge("span", "", m)]));
-    return [b, n, i === 3];
-  });
-  return () => sayilar.forEach(([b, n, arti]) => { b.dataset.v = 0; say(b, n, (v) => tl.format(Math.round(v)) + (arti ? "+" : ""), 1500); });
 }
 
 // ---------- Yon tahmini ----------
@@ -770,9 +794,9 @@ function yonKart(d) {
     yaz("yon-tarih", bugunMu ? `Bugün · ${gun}` : `Son tahmin · ${gun}`);
     yaz("yon-etiket", g.etiket);
     yaz("yon-yuzde", `10'da ${onda}`);
-    yaz("yon-yuzde-alt", "geçmişte doğru çıktı");
-    yaz("yon-aciklama", g.yukari ? "Gram altının günü önceki kapanıştan yüksek bitirmesi bekleniyor."
-      : "Gram altının günü yatay ya da düşüşle bitirmesi daha olası.");
+    yaz("yon-yuzde-alt", "kez doğru");
+    yaz("yon-aciklama", (g.yukari ? "Gram altının günü önceki kapanıştan yüksek bitirmesi bekleniyor."
+      : "Gram altının günü yatay ya da düşüşle bitirmesi daha olası.") + ` Geçmişte bu sinyalin çıktığı 10 günün ${ekInde(onda)} böyle oldu.`);
     $("yon-guc").hidden = false;
     $("yon-guc").querySelectorAll("i").forEach((c, i) => c.classList.toggle("dolu", i < g.guc));
     yaz("yon-guc-yazi", g.gucAd);
@@ -937,7 +961,7 @@ async function basla() {
     donemOzeti(gunler);
     gunTablosu(yil, gunler);
     const y = await yarisSoz;
-    belirme([...karne(yil, canli, gunler), ...yonKart(await yonSoz), [".yaris-kart", yarisma(y)], ["#rakamlar", rakamlar(y)]]);
+    belirme([...karne(yil, canli, gunler, y), ["#genis-kart", genislikler(u, gunler)], ...yonKart(await yonSoz), [".yaris-kart", yarisma(y)]]);
   } catch (e) {
     yaz("ana-lo", "Veri şu an");
     yaz("ana-hi", "yüklenemedi");
