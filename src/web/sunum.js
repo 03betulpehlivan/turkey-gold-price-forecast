@@ -335,7 +335,7 @@ function yonKur(yon, u) {
     kart.dataset.grup = son.grup;
     yaz("s11-etiket", son.hedef_gun === bugun ? "Bugünün yön tahmini" : `Son yön tahmini · ${tarih(son.hedef_gun, { weekday: "long", day: "numeric", month: "long" })}`);
     yaz("s11-karar", g.karar);
-    if (o != null) yaz("s11-yuzde", `Bu sinyal geçmişte %${Math.round(100 * o)} doğru çıktı`);
+    if (o != null) yaz("s11-yuzde", `Bu sinyal geçmişte 10 günün ${ekInde(Math.round(10 * o))} doğru çıktı`);
     if (son.gercek != null) {
       const fark = son.gercek - son.onceki_kapanis;
       yaz("s11-sonuc", `${g.yukari === son.yukseldi ? "✓ Doğru çıktı: " : ""}gün ${tl.format(son.gercek)} TL ile kapandı (${fark > 0 ? "▲ +" : fark < 0 ? "▼ −" : ""}${tl.format(Math.abs(fark))} TL)`);
@@ -345,8 +345,10 @@ function yonKur(yon, u) {
     yaz("s11-yuzde", "Her iş günü sabah 07:30 civarında");
   }
   const c = yon && yon.canli;
+  const canliYeter = !!c && c.puanlanan >= 30;   // az gunle oran yaniltir (ana sayfadaki CANLI_ESIK ile ayni)
   const kutu = $("s11-noktalar");
-  ((c && c.son) || []).slice().sort((a, b) => (a.hedef_gun < b.hedef_gun ? -1 : 1)).forEach((r) => {
+  kutu.hidden = !canliYeter;
+  (canliYeter ? c.son || [] : []).slice().sort((a, b) => (a.hedef_gun < b.hedef_gun ? -1 : 1)).forEach((r) => {
     const s = document.createElement("span");
     const dogru = r.yukseldi == null ? null : GRUP[r.grup].yukari === r.yukseldi;
     s.className = dogru == null ? "b" : dogru ? "e" : "h";
@@ -354,9 +356,9 @@ function yonKur(yon, u) {
     s.title = `${tarih(r.hedef_gun)}: ${GRUP[r.grup].karar}`;
     kutu.appendChild(s);
   });
-  yaz("s11-karne", c && c.puanlanan
+  yaz("s11-karne", canliYeter
     ? `21 Aralık'tan beri ${c.puanlanan} günün ${ekInde(Math.round(c.isabet * c.puanlanan))} yön doğru (%${Math.round(100 * c.isabet)})`
-    : "Canlı yön kaydı 21 Aralık'ta başladı; her gün buraya bir nokta eklenir.");
+    : "Canlı yön kaydı 21 Aralık'ta başladı. 30 iş günü dolunca oranı burada yayımlanacak.");
 }
 
 async function basla() {
