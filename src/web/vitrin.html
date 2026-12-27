@@ -45,7 +45,7 @@
         <p class="ust-etiket"><span class="canli-nokta" aria-hidden="true"></span>Her iş günü otomatik güncellenir · <span id="guncelleme">yükleniyor</span></p>
         <h1>Gram altın <span class="vurgu" id="vade-baslik">yarın</span><br>büyük ihtimalle</h1>
         <div class="vade" role="group" aria-label="Ne zaman için?">
-          <button type="button" data-ufuk="1" class="secili">Yarın</button>
+          <button type="button" data-ufuk="1" class="secili">1 iş günü sonra</button>
           <button type="button" data-ufuk="3">3 iş günü sonra</button>
           <button type="button" data-ufuk="5">5 iş günü sonra</button>
           <span class="vade-kaydirac" aria-hidden="true"></span>
@@ -65,14 +65,14 @@
         <div class="kart cam fiyat-kart parilti" id="fiyat-kart" data-durum="normal">
           <div class="fiyat-ust">
             <div>
-              <p class="kart-etiket">Son kapanış</p>
+              <p class="kart-etiket">1 gram altının son fiyatı</p>
               <p class="buyuk-sayi"><span id="son-fiyat">&nbsp;</span> <span class="birim">TL</span></p>
               <p class="degisim" id="degisim">&nbsp;</p>
             </div>
             <svg class="kivilcim" id="kivilcim" viewBox="0 0 120 44" aria-hidden="true"></svg>
           </div>
           <div class="ayrac"></div>
-          <p class="kart-etiket">Yarın fiyat ne kadar oynar?</p>
+          <p class="kart-etiket"><span id="durum-gun">Yarın</span> fiyat ne kadar oynar?</p>
           <div class="gosterge-satir">
             <svg class="gosterge" viewBox="0 0 200 128" role="img" aria-labelledby="durum-ad">
               <g id="g-cizgiler" class="g-cizgiler"></g>
@@ -86,7 +86,7 @@
             </svg>
             <div>
               <p class="durum-ad" id="durum-ad">&nbsp;</p>
-              <p class="durum-hareket"><span>±</span><span id="durum-tl">0</span> <small>TL ortalama</small></p>
+              <p class="durum-hareket">Yaklaşık <span id="durum-tl">0</span> TL</p>
               <p class="kucuk" id="durum-alt">&nbsp;</p>
             </div>
           </div>
@@ -106,7 +106,7 @@
         <div>
           <p class="bolum-ust">Yön tahmini</p>
           <h2>Gram altın bugün yükselir mi?</h2>
-          <p class="bolum-alt">Borsa akşam kapanır, dünya piyasası gece boyunca çalışır. Her iş günü sabah, piyasa açılmadan önce, gece olanlara bakıp günün yönünü söylüyoruz.</p>
+          <p class="bolum-alt">Borsa İstanbul akşam kapanır, ama dünyada altın gece de alınıp satılır. Biz her iş günü sabah, borsa açılmadan önce, gecenin fiyatlarına bakıp altının o gün yükselip yükselmeyeceğini tahmin ediyoruz.</p>
         </div>
       </div>
       <div class="yon-izgara">
@@ -115,7 +115,7 @@
           <div class="yon-ana">
             <div class="yon-halka">
               <svg viewBox="0 0 120 120" aria-hidden="true" id="yon-dilimler"></svg>
-              <div class="yon-yuzde"><b id="yon-yuzde">–</b><span id="yon-yuzde-alt">&nbsp;</span></div>
+              <div class="yon-yuzde"><span id="yon-yuzde-ust">&nbsp;</span><b id="yon-yuzde">–</b><span id="yon-yuzde-alt">&nbsp;</span></div>
             </div>
             <div class="yon-sag">
               <div class="yon-baslik">
@@ -123,31 +123,30 @@
                 <p class="yon-etiket" id="yon-etiket">&nbsp;</p>
               </div>
               <p class="yon-aciklama" id="yon-aciklama">&nbsp;</p>
-              <p class="guc" id="yon-guc" hidden><span class="guc-cubuk" aria-hidden="true"><i></i><i></i><i></i></span><span id="yon-guc-yazi"></span></p>
+              <p class="yon-aciklama yon-dayanak" id="yon-dayanak" hidden></p>
             </div>
           </div>
           <div class="yon-hesap" id="yon-hesap" hidden>
             <div class="ayrac"></div>
-            <p class="kart-etiket">Bu sonuca nasıl vardık?</p>
+            <p class="kart-etiket">Bunu neye bakarak söylüyoruz?</p>
             <div class="terazi">
               <div><small id="t-kapanis-ad">Önceki kapanış</small><b id="t-kapanis">&nbsp;</b></div>
               <span class="terazi-fark" id="t-fark">&nbsp;</span>
-              <div><small>Dünya fiyatına göre değeri</small><b id="t-dunya">&nbsp;</b></div>
+              <div><small id="t-dunya-ad">Dünya fiyatına göre</small><b id="t-dunya">&nbsp;</b></div>
             </div>
-            <p class="formul" id="t-formul">&nbsp;</p>
-            <div class="esik" id="esik" aria-hidden="true"></div>
             <p class="yon-neden" id="yon-neden">&nbsp;</p>
+            <p class="formul" id="t-formul">&nbsp;</p>
           </div>
           <p class="yon-sonuc" id="yon-sonuc" hidden></p>
           <p class="yon-sonraki" id="yon-sonraki" hidden></p>
         </div>
         <div class="kart cam yon-gecmis beli">
-          <p class="kart-etiket">Bu sinyallere ne kadar güvenilir?</p>
-          <p class="kucuk">Sistemi 2023–2026 arasındaki <b id="yon-toplam">874</b> iş gününde sınadık. Her sinyal kaç kez doğru çıktı?</p>
+          <h3>Bu tahminlere ne kadar güvenebilirim?</h3>
+          <p class="kucuk">Sistem her sabah üç cevaptan birini verir. 2023–2026 arasındaki <b id="yon-toplam">874</b> iş gününde denedik ve her cevabın ne kadar doğru çıktığına baktık.</p>
           <div class="sinyaller" id="sinyaller"></div>
           <div class="yazi-tura">
             <div class="pipler" aria-hidden="true"><i class="dolu"></i><i class="dolu"></i><i class="dolu"></i><i class="dolu"></i><i class="dolu"></i><i></i><i></i><i></i><i></i><i></i></div>
-            <p>Yazı-tura atsaydınız 10 günün 5'ini bilirdiniz.</p>
+            <p>Karşılaştırma için: Yazı tura atarak tahmin etseydiniz 10 günün 5'ini bilirdiniz.</p>
           </div>
           <p class="yon-canli-not"><span class="canli-nokta" aria-hidden="true"></span><span id="yon-canli-not">Canlı kayıt 21 Aralık 2026'da başladı.</span></p>
         </div>
@@ -160,9 +159,9 @@
     <div class="kap">
       <div class="bolum-bas beli">
         <div>
-          <p class="bolum-ust">Geçmiş performans</p>
-          <h2>Tahmin ettiğimiz aralık ve gerçek fiyat</h2>
-          <p class="bolum-alt">Altın bant: model her gün için bir gün önceden bu aralığı çizdi. Çizgi: o gün gerçekleşen fiyat. Çizgi bandın içindeyse tahmin tuttu.</p>
+          <p class="bolum-ust">Grafik</p>
+          <h2>Fiyat, verdiğimiz aralıkta kaldı mı?</h2>
+          <p class="bolum-alt">Sarı alan, sistemin o gün için verdiği fiyat aralığıdır; hesaplarken yalnızca önceki günlerin fiyatlarına bakar. Beyaz çizgi, o gün oluşan gerçek fiyattır. Çizgi sarı alanın içindeyse tahmin tutmuş demektir.</p>
         </div>
         <div class="secici" role="group" aria-label="Zaman aralığı">
           <span class="secici-isik" aria-hidden="true"></span>
@@ -176,17 +175,21 @@
         <div class="grafik-ipucu" id="ipucu" hidden></div>
         <div class="lejant">
           <span><i class="l-cizgi" aria-hidden="true"></i>Gerçek fiyat</span>
-          <span><i class="l-bant" aria-hidden="true"></i>Bir gün önceden tahmin edilen aralık</span>
-          <span><i class="l-nokta" aria-hidden="true"></i>Aralığın dışında kalan gün</span>
+          <span><i class="l-bant" aria-hidden="true"></i>Sistemin verdiği aralık</span>
+          <span><i class="l-nokta" aria-hidden="true"></i>Fiyatın aralığın dışına çıktığı gün</span>
         </div>
       </div>
       <div class="kart cam genis-kart beli" id="genis-kart">
         <div>
-          <h3>Aralık sabit değil, her gün yeniden hesaplanır</h3>
-          <p class="bolum-alt">Piyasa sakinse aralık daralır. Kriz gibi sert günlerde kendiliğinden genişler. Bu yıl şöyle değişti:</p>
+          <h3>Verdiğimiz aralık ne kadar geniş?</h3>
+          <p class="bolum-alt" id="genis-yazi">&nbsp;</p>
         </div>
-        <div class="genisler" id="genisler"></div>
+        <div>
+          <div class="genisler" id="genisler"></div>
+          <p class="kucuk genis-not">Aralık ne kadar darsa fiyat o kadar net söylenmiş olur. En basit yöntem, son 3 yılın ortalama hareketine bakmaktır.</p>
+        </div>
       </div>
+      <h3 class="ozet-bas beli">Gram altının fiyatı bu yıl nasıl değişti?</h3>
       <div class="ozet-kutular beli" id="ozet-kutular"></div>
     </div>
   </section>
@@ -197,8 +200,8 @@
         <div class="hesap-bas">
           <div>
             <p class="bolum-ust">Hesaplayıcı</p>
-            <h2 id="hesap-baslik">Altınınız bugün ne eder, sonra ne olur?</h2>
-            <p class="bolum-alt">Gramı ya da paranızı girin. Bugünkü karşılığını ve 1, 3 ve 5 iş günü sonra hangi aralıkta olacağını görün.</p>
+            <h2 id="hesap-baslik">Altınınız şimdi ne eder, sonra ne olur?</h2>
+            <p class="bolum-alt">Kaç gram altınınız ya da ne kadar paranız olduğunu yazın. Şimdi ne ettiğini ve önümüzdeki günlerde büyük ihtimalle ne kadar edeceğini görün.</p>
           </div>
           <div class="secici" id="hesap-kip" role="group" aria-label="Hesap türü">
             <span class="secici-isik" aria-hidden="true"></span>
@@ -233,11 +236,11 @@
           <div class="hesap-sonuc">
             <div class="sonuc-satir vurgulu"><p class="kart-etiket" id="h-bugun-ad">Bugün</p><p class="sonuc-sayi" id="h-bugun">&nbsp;</p><p class="sonuc-alt" id="h-bugun-alt">&nbsp;</p></div>
             <div class="ihtimal-sira">
-              <span>Sonrası için ne kadar emin olalım?</span>
+              <span>Ne kadar emin olmak istersiniz?</span>
               <div class="secici kucuk-secici" id="hesap-ihtimal" role="group" aria-label="İhtimal">
                 <span class="secici-isik" aria-hidden="true"></span>
-                <button type="button" data-ih="80" class="secili">10'da 8</button>
-                <button type="button" data-ih="95">100'de 95</button>
+                <button type="button" data-ih="80" class="secili">%80 emin</button>
+                <button type="button" data-ih="95">%95 emin</button>
               </div>
             </div>
             <div id="h-vadeler" class="h-vadeler"></div>
@@ -254,49 +257,41 @@
         <div>
           <p class="bolum-ust">Karne</p>
           <h2>Tahminlerimiz tuttu mu?</h2>
-          <p class="bolum-alt">Hedefimiz 10 günün 8'inde fiyatı aralığın içinde yakalamak. Bunu iki yolla ölçtük: geçmiş yıllarla test ettik, 21 Ekim'den beri de gerçek tahmin yapıyoruz.</p>
+          <p class="bolum-alt">Fiyat, verdiğimiz iki sayının arasında kaldıysa tahmin tutmuş sayılır. Hedefimiz 10 tahminin 8'ini tutturmak. Bunu iki yolla ölçtük: önce geçmiş yıllarda denedik, 21 Ekim'den beri de gerçek tahmin yapıyoruz.</p>
         </div>
       </div>
       <div class="istatistik">
         <div class="kart cam stat parilti beli">
           <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-sinav" data-oran="0.8"/></svg>
-          <p class="kart-etiket">Geçmişle test · 2023–2026</p>
-          <p class="stat-sayi" id="s-sinav">10'da 8</p><p class="stat-yazi" id="s-sinav-alt">Modeli seçerken bu yılları kullanmadık.</p>
-        </div>
-        <div class="kart cam stat parilti beli">
-          <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-yil"/></svg>
-          <p class="kart-etiket" id="s-yil-ust">Geçmişle test · bu yıl</p>
-          <p class="stat-sayi" id="s-yil">&nbsp;</p><p class="stat-yazi" id="s-yil-alt">&nbsp;</p>
+          <p class="kart-etiket">Geçmiş yıllarda denedik (2023–2026)</p>
+          <p class="stat-sayi" id="s-sinav">10 tahminin 8'i tuttu</p>
+          <p class="stat-yazi">Sistemi yaklaşık 940 iş gününde denedik. Her gün yalnızca o güne kadarki fiyatları gördü.</p>
+          <div class="vadeler" id="v-sinav"></div>
         </div>
         <div class="kart cam stat parilti beli">
           <svg class="halka" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="h-zemin"/><circle cx="60" cy="60" r="50" class="h-dolu" id="halka-canli"/></svg>
-          <p class="kart-etiket">Gerçek tahmin</p>
-          <p class="stat-sayi" id="s-canli">&nbsp;</p><p class="stat-yazi" id="s-canli-alt">&nbsp;</p>
+          <p class="kart-etiket">Gerçek tahminlerimiz (<span id="canli-bas">21 Ekim</span>'den beri)</p>
+          <p class="stat-sayi" id="s-canli">&nbsp;</p>
+          <p class="stat-yazi" id="s-canli-alt">&nbsp;</p>
+          <div class="vadeler" id="v-canli"></div>
         </div>
       </div>
+      <p class="kucuk hedef-not">Çubuklardaki beyaz çizgi hedefimizi gösterir: 10 tahminin 8'i.</p>
 
       <div class="kart cam takvim-kart beli">
         <div class="takvim-bas">
-          <div><h3 id="takvim-baslik">Yılın her günü, tek bakışta</h3><p class="kucuk">Her kare bir iş günü. Üzerine gelin ya da dokunun.</p></div>
-          <p class="takvim-lejant"><span><i class="tk-tut"></i>Tuttu</span><span><i class="tk-az"></i>Az farkla dışında</span><span><i class="tk-yok"></i>Dışında</span></p>
+          <div><h3 id="takvim-baslik">Yılın her günü, tek bakışta</h3><p class="kucuk">Her kare bir iş günü. Yeşil kare, o gün fiyatın verdiğimiz aralıkta kaldığını gösterir. Bir kareye dokunun, o günü okuyun.</p></div>
+          <p class="takvim-lejant"><span><i class="tk-tut"></i>Tahmin tuttu</span><span><i class="tk-az"></i>Az farkla kaçtı</span><span><i class="tk-yok"></i>Tutmadı</span></p>
         </div>
         <div class="takvim-kaydir"><div class="takvim" id="takvim"></div></div>
         <p class="nokta-bilgi" id="nokta-bilgi">&nbsp;</p>
         <div class="takvim-ozet" id="takvim-ozet"></div>
       </div>
 
-      <div class="karne-ikili">
-        <div class="kart cam ay-kart beli">
-          <h3>Ay ay isabet</h3>
-          <p class="kucuk">Fiyat, yarın için verilen aralıkta ayda kaç gün kaldı?</p>
-          <div class="aylar" id="aylar"></div>
-        </div>
-        <div class="kart cam vade-kart beli">
-          <h3>Gerçek tahminler</h3>
-          <p class="kucuk"><span id="canli-bas">21 Ekim</span>'den beri, fiyat belli olmadan önce kaydettiklerimiz.</p>
-          <div class="vadeler" id="vadeler"></div>
-          <p class="kucuk vade-not">İnce çizgi hedefimiz: 10'da 8.</p>
-        </div>
+      <div class="kart cam ay-kart beli">
+        <h3>Her ay kaç tahmin tuttu?</h3>
+        <p class="kucuk" id="ay-alt">&nbsp;</p>
+        <div class="aylar" id="aylar"></div>
       </div>
     </div>
   </section>
@@ -307,19 +302,19 @@
         <div>
           <p class="bolum-ust">Model yarışması</p>
           <h2><span id="my-sayi">16</span> model yarıştı, en iyisi kazandı</h2>
-          <p class="bolum-alt">Basit istatistikten yapay zekâya kadar hepsini aynı veriyle, aynı kurallarla yarıştırdık. Kazananı da seçerken kullanmadığımız yıllarda test ettik.</p>
+          <p class="bolum-alt">Model, fiyat aralığını hesaplayan yöntem demek. En basit hesaptan yapay zekâya kadar hepsini aynı fiyatlarla, aynı kurallarla yarıştırdık. Sitedeki tahminleri kazanan model yapıyor.</p>
         </div>
         <div class="secici" id="my-secici" role="group" aria-label="Kaç gün sonrası?">
           <span class="secici-isik" aria-hidden="true"></span>
-          <button type="button" data-u="1" class="secili">Yarın</button>
-          <button type="button" data-u="3">3 gün</button>
-          <button type="button" data-u="5">5 gün</button>
+          <button type="button" data-u="1" class="secili">1 gün sonra</button>
+          <button type="button" data-u="3">3 gün sonra</button>
+          <button type="button" data-u="5">5 gün sonra</button>
         </div>
       </div>
 
       <div class="kart cam sampiyon beli">
         <span class="kupa" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 8h28v6h10v8c0 8-5 13-12 14-2 5-6 8-9 9v7h9v6H20v-6h9v-7c-3-1-7-4-9-9-7-1-12-6-12-14v-8h10V8zm0 12h-4v2c0 4 2 7 5 8-1-3-1-6-1-10zm28 0c0 4 0 7-1 10 3-1 5-4 5-8v-2h-4z"/></svg></span>
-        <div class="sampiyon-ad"><p class="kart-etiket">Kazanan</p><p class="sampiyon-isim" id="sm-ad">&nbsp;</p><p class="kucuk" id="sm-ne">&nbsp;</p></div>
+        <div class="sampiyon-ad"><p class="kart-etiket" id="sm-ust">Kazanan model</p><p class="sampiyon-isim" id="sm-ad">&nbsp;</p><p class="kucuk" id="sm-ne">&nbsp;</p></div>
         <div class="sampiyon-olcu"><b id="sm-tuttu">&nbsp;</b><span id="sm-tuttu-alt">&nbsp;</span></div>
         <div class="sampiyon-olcu"><b id="sm-dar">&nbsp;</b><span id="sm-dar-alt">&nbsp;</span></div>
         <div class="sampiyon-olcu"><b id="sm-iyi">&nbsp;</b><span id="sm-iyi-alt">&nbsp;</span></div>
@@ -327,28 +322,30 @@
 
       <div class="kart cam puan-kart beli" id="puan-kart">
         <div>
-          <h3>Puan ne demek?</h3>
-          <p class="kucuk">Aralığın genişliği + fiyat dışarı çıkarsa ceza. <b>Az puan daha iyi.</b> Yani hem dar hem isabetli olan kazanır.</p>
+          <h3>Kazananı nasıl seçtik?</h3>
+          <p class="kucuk">Her tahmine puan verdik. Aralık kaç TL genişse o kadar puan yazılır; fiyat aralığın dışına çıkarsa ceza eklenir. <b>Puanı en az olan kazanır.</b> Yani hem dar aralık vermek hem de tutturmak gerekir.</p>
         </div>
         <div class="puanlar">
-          <div class="puan iyi"><div class="puan-cizim" aria-hidden="true"><i style="left:32%;width:36%"></i><em style="left:52%"></em></div><b>100 puan</b><span>100 TL'lik aralık, fiyat içinde</span></div>
-          <div class="puan"><div class="puan-cizim" aria-hidden="true"><i style="left:32%;width:36%"></i><em style="left:75%"></em></div><b>200 puan</b><span>100 TL'lik aralık, fiyat 10 TL dışarıda: her 1 TL için 10 ceza</span></div>
-          <div class="puan"><div class="puan-cizim" aria-hidden="true"><i style="left:2%;width:96%"></i><em style="left:52%"></em></div><b>300 puan</b><span>300 TL'lik çok geniş aralık, fiyat içinde</span></div>
+          <div class="puan iyi"><div class="puan-cizim" aria-hidden="true"><i style="left:32%;width:36%"></i><em style="left:52%"></em></div><b>100 puan</b><span>Aralık 100 TL genişliğinde ve fiyat içinde kaldı.</span></div>
+          <div class="puan"><div class="puan-cizim" aria-hidden="true"><i style="left:32%;width:36%"></i><em style="left:75%"></em></div><b>200 puan</b><span>Aralık yine 100 TL, ama fiyat 10 TL dışarı çıktı. Her 1 TL için 10 ceza puanı eklendi.</span></div>
+          <div class="puan"><div class="puan-cizim" aria-hidden="true"><i style="left:2%;width:96%"></i><em style="left:52%"></em></div><b>300 puan</b><span>Fiyat içinde kaldı, ama aralık 300 TL ile gereksiz geniş.</span></div>
         </div>
       </div>
 
       <div class="yaris-izgara">
         <div class="kart cam yaris-kart beli">
-          <h3>Kim kazandı?</h3>
-          <p class="kucuk">Çubuk ne kadar uzunsa puanı basit yöntemden o kadar iyi. Bir modele dokunun, ne yaptığını görün.</p>
-          <div class="yaris" id="yaris"></div>
+          <h3>Yarışmanın sonucu</h3>
+          <p class="kucuk">Modelleri 2012–2022 yıllarının fiyatlarıyla yarıştırdık. Yüzde, modelin puanının en basit yöntemden ne kadar iyi olduğunu gösterir. Bir modele dokunun, ne yaptığını aşağıda okuyun.</p>
+          <div class="yaris kisa" id="yaris"></div>
+          <button type="button" class="daha" id="yaris-daha">Bütün modelleri göster</button>
           <p class="yaris-bilgi" id="yaris-bilgi" aria-live="polite">&nbsp;</p>
         </div>
         <div class="kart cam tablo-kart beli">
           <h3>Son 15 iş gününde ne oldu?</h3>
           <p class="kucuk" id="gt-alt">&nbsp;</p>
-          <table class="gt"><thead><tr><th>Gün</th><th>%80 aralık (TL)</th><th class="gt-95">%95 aralık (TL)</th><th>Gerçekleşen</th><th>Sonuç</th></tr></thead><tbody id="gt"></tbody></table>
-          <p class="kucuk gt-not">Bu tablo sonradan hesaplandı, ama her gün için model yalnızca o güne kadarki fiyatları gördü.</p>
+          <table class="gt"><thead><tr><th>Gün</th><th>Verilen aralık</th><th class="gt-95">Daha geniş aralık</th><th>O günkü fiyat</th><th>Sonuç</th></tr></thead><tbody id="gt" class="kisa"></tbody></table>
+          <button type="button" class="daha" id="gt-daha">15 günün hepsini göster</button>
+          <p class="kucuk gt-not">Tabloyu sonradan hesapladık, ama sistem her gün için yalnızca o güne kadarki fiyatlara baktı. Fiyatlar 1 gram için TL olarak yazıldı.</p>
         </div>
       </div>
     </div>
