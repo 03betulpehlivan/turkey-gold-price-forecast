@@ -1,286 +1,416 @@
 <div align="center">
 
-# 🧭 Altın Pusulası
+# Altın Pusulası
 
-### Gram altın yarın ne olacak?
+**Gram Altın Fiyatı İçin Olasılıksal Aralık Tahmin Sistemi**
 
-**Borsa İstanbul gram altını için her sabah, piyasa açılmadan:**
-**fiyatın büyük ihtimalle hangi aralıkta olacağını ve bugün yükselip yükselmeyeceğini söyleyen sistem.**
+Borsa İstanbul gram altın kapanış fiyatının önümüzdeki 1, 3 ve 5 iş gününde<br>
+büyük ihtimalle hangi iki değer arasında olacağını tahmin eden, her iş günü kendiliğinden çalışan sistem.
 
-[![Canlı site](https://img.shields.io/badge/🌐_canlı_site-açık-d9ab4f?style=for-the-badge)](https://03betulpehlivan.github.io/turkey-gold-price-forecast/)
-[![Canlı sunum](https://img.shields.io/badge/🎤_canlı_sunum-12_slayt-d9ab4f?style=for-the-badge)](https://03betulpehlivan.github.io/turkey-gold-price-forecast/sunum.html)
-[![Proje raporu](https://img.shields.io/badge/📄_proje_raporu-PDF-555?style=for-the-badge)](docs/Gram_Altin_Proje_Raporu.pdf)
+[![Canlı site](https://img.shields.io/badge/Canlı_site-aç-d9ab4f?style=for-the-badge)](https://03betulpehlivan.github.io/turkey-gold-price-forecast/)
+[![Kullanım kılavuzu](https://img.shields.io/badge/Kullanım_kılavuzu-PDF-2f6f5e?style=for-the-badge)](docs/Kullanim_Kilavuzu.pdf)
+[![Proje raporu](https://img.shields.io/badge/Proje_raporu-PDF-555?style=for-the-badge)](docs/Gram_Altin_Proje_Raporu.pdf)
+[![Sunum](https://img.shields.io/badge/Sunum-PDF-555?style=for-the-badge)](docs/Gram_Altin_Sunum.pdf)
 
 [![tests](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/tests.yml/badge.svg)](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/tests.yml)
 [![integrity](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/integrity.yml/badge.svg)](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/integrity.yml)
 [![sabah-bulut](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/sabah_bulut.yml/badge.svg)](https://github.com/03betulpehlivan/turkey-gold-price-forecast/actions/workflows/sabah_bulut.yml)
 
-<a href="https://03betulpehlivan.github.io/turkey-gold-price-forecast/"><img src="docs/figures/readme_ana.png" alt="Altın Pusulası ana sayfası" width="100%"></a>
+<a href="https://03betulpehlivan.github.io/turkey-gold-price-forecast/"><img src="docs/figures/site_ilk.jpg" alt="Altın Pusulası ana sayfası" width="100%"></a>
 
-*Selçuk Üniversitesi Bilgisayar Mühendisliği bitirme projesi · **Fatma Betül Pehlivan** · Danışman: Ali Çetinkaya*
+Selçuk Üniversitesi · Teknoloji Fakültesi · Bilgisayar Mühendisliği<br>
+Bilgisayar Mühendisliği Uygulamaları dersi projesi<br>
+**Fatma Betül Pehlivan** · Danışman: Dr. Öğr. Üyesi Ali Çetinkaya
 
 </div>
 
 ---
 
-## ✨ Bir bakışta
+## Bir bakışta
 
 <table>
 <tr>
-<td align="center" width="25%"><h2>10'da 8</h2>Aralık tahmini, hiç görmediği<br><b>4 yılda</b> tuttu</td>
-<td align="center" width="25%"><h2>%79</h2>"Güçlü yükseliş" dediği<br>günlerde altın <b>gerçekten yükseldi</b></td>
-<td align="center" width="25%"><h2>16</h2>yöntem aynı kurallarla<br><b>yarıştırıldı</b></td>
-<td align="center" width="25%"><h2>07:30</h2>her iş günü sabahı<br><b>kendiliğinden</b> çalışır</td>
+<td align="center" width="25%"><h3>10 günün 8'i</h3>2023–2026 döneminde %80 aralık, günlerin <b>%77–84'ünde</b> tuttu</td>
+<td align="center" width="25%"><h3>99'da 96</h3>Fiyat belli olmadan kaydedilen <b>canlı tahminlerin</b> %95 aralığı tuttu</td>
+<td align="center" width="25%"><h3>%25–29 daha dar</h3>En basit yönteme göre <b>daha net</b> bir fiyat aralığı</td>
+<td align="center" width="25%"><h3>16 yöntem</h3>Aynı verilerle ve aynı kurallarla <b>yarıştırıldı</b></td>
 </tr>
 </table>
 
-> **English:** A live forecasting system for the Turkish gram gold price. Every weekday morning it publishes 80% / 95% price ranges for 1, 3 and 5 trading days ahead and a direction call for the day. On the untouched 2023–2026 test period its 80% ranges held on 77–84% of days while being 25–29% narrower than a naive baseline; days flagged "strong rise" actually rose 79% of the time. Every forecast is recorded automatically before the outcome is known and scored in public.
-
----
-
-## 🎯 İki soru, iki cevap
-
-Yarının fiyatını kuruşu kuruşuna kimse bilemez. Bu yüzden Altın Pusulası iki **doğru** soruyu cevaplar:
-
-| | Soru | Cevap |
-| :---: | --- | --- |
-| **1** | **Fiyat büyük ihtimalle hangi aralıkta olacak?** | 1, 3 ve 5 iş günü sonrası için %80 ve %95 aralıkları |
-| **2** | **Bugün yükselir mi?** | Her sabah piyasa açılmadan, gece dünya piyasasına bakarak |
-
----
-
-## 📏 Sonuç 1: Aralık tahmini
-
-16 yöntem 2012–2022 verisiyle yarıştı. Kazananlar, **hiç görmedikleri 2023–2026 döneminde** yalnızca bir kez sınandı:
-
-<img src="docs/figures/readme_aralik.png" alt="Aralık tahmini sınav sonuçları" width="100%">
-
-| Tahmin | Kazanan | %80 aralık tuttu | %95 aralık tuttu | Basit yönteme göre |
-| --- | --- | :---: | :---: | :---: |
-| Yarın | ARIMA-GARCH | **%77,3** | **%94,7** | %29 daha dar |
-| 3 iş günü sonra | ARIMA-GARCH + Chronos | **%84,3** | **%96,2** | %25 daha dar |
-| 1 hafta sonra | ARIMA-GARCH + Chronos | **%84,0** | **%96,2** | %26 daha dar |
-
-Daha dar aralık, daha kullanışlı bilgi demek. Farkın şans olmadığını istatistik testleri de gösteriyor (üç vadede de p < 0,01).
+<sub>Bu sayfadaki bütün sonuçlar 25 Aralık 2026 kapanışına göredir. Güncel sayılar her iş günü <a href="https://03betulpehlivan.github.io/turkey-gold-price-forecast/">sitede</a> yenilenir.</sub>
 
 <details>
-<summary><b>📈 2026 boyunca her gün, bir gün önceden çizilen aralık</b></summary>
+<summary><b>Summary in English</b></summary>
 <br>
-<img src="docs/figures/readme_2026.png" alt="2026 boyunca aralık tahmini" width="100%">
 
-Altın bant tahmin edilen aralık, beyaz çizgi gerçekleşen fiyat. Kırmızı noktalar fiyatın aralığın dışına çıktığı günler.
+Altın Pusulası ("Gold Compass") is a live probabilistic forecasting system for the Turkish gram gold price. Every business day it publishes 80% and 95% price ranges for 1, 3 and 5 trading days ahead. Sixteen methods were compared on 2012–2022 data; the winners (ARIMA-GARCH for one day, ARIMA-GARCH combined with Amazon Chronos for three and five days) were then evaluated on 2023–2026, a period not used for model selection. There, the 80% ranges held on 77–84% of days and the 95% ranges on 95–96%, while being 25–29% narrower than a fixed-width baseline (Diebold–Mariano p < 0.01). Since 21 October 2026 every forecast is recorded before the outcome is known; as of 25 December, 96 of 99 scored forecasts fell inside their 95% range and 76 inside their 80% range. A morning direction signal is also published, but it is at an early stage and is still being monitored. This is a student project, not investment advice.
+</details>
+
+## Konu başlıkları
+
+- [Proje ne yapıyor?](#proje-ne-yapıyor)
+- [Sitede neler var?](#sitede-neler-var)
+- [Sistem nasıl çalışıyor?](#sistem-nasıl-çalışıyor)
+- [Yarışan yöntemler](#yarışan-yöntemler)
+- [Sonuçlar](#sonuçlar)
+- [Yön tahmini](#yön-tahmini)
+- [Sonuçlara neden güvenilebilir?](#sonuçlara-neden-güvenilebilir)
+- [Kurulum](#kurulum)
+- [Proje yapısı ve teknolojiler](#proje-yapısı-ve-teknolojiler)
+- [Belgeler](#belgeler)
+- [Sınırlar](#sınırlar)
+
+---
+
+## Proje ne yapıyor?
+
+Yarının altın fiyatını kuruşu kuruşuna bilmek mümkün değildir. Projenin ilk aşamasında doğrusal model, XGBoost ve LSTM ile tek bir fiyat tahmin edilmeye çalışıldı; hiçbiri "yarın fiyat bugünkü gibi olur" demekten belirgin biçimde iyi çıkmadı.
+
+Buna karşılık fiyatın **ne kadar oynayacağı** tahmin edilebiliyor. Altın sakin günlerde az, hareketli günlerde çok oynar ve bu dönemler birbirini izler. Altın Pusulası bu özellikten yararlanır ve tek bir fiyat yerine **bir aralık** verir:
+
+> 25 Aralık 2026 Cuma günü 1 gram altın **6.050 TL**'den kapandı. Sistem, 28 Aralık Pazartesi kapanışının **5.980 ile 6.150 TL** arasında olmasını bekliyor. Bu bir %80 aralıktır: böyle 10 tahminin yaklaşık 8'inin tutması beklenir.
+
+| Terim | Anlamı |
+| --- | --- |
+| **%80 aralık** | Böyle 10 tahminin yaklaşık 8'inde fiyatın içinde kalması beklenen aralık |
+| **%95 aralık** | Daha geniş ve daha temkinli aralık; 100 tahminin yaklaşık 95'inin tutması beklenir |
+| **Tuttu** | Gerçek kapanış fiyatı, verilen aralığın içinde kaldı |
+| **İş günü** | Hafta sonu, resmî tatil ve arife günleri sayılmaz |
+
+---
+
+## Sitede neler var?
+
+**Adres:** https://03betulpehlivan.github.io/turkey-gold-price-forecast/
+
+Site telefonda ve bilgisayarda açılır; üyelik ya da kurulum gerekmez. Bütün bölümler [kullanım kılavuzunda](docs/Kullanim_Kilavuzu.pdf) ekran görüntüleri ve örneklerle anlatılmıştır.
+
+| Bölüm | Hangi soruyu cevaplar? |
+| --- | --- |
+| **Bugün** | Gram altın 1, 3 ya da 5 iş günü sonra büyük ihtimalle hangi aralıkta kapanır? |
+| **Yükselir mi?** | Dünya piyasasının gece hareketine göre altın bugün yükselir mi? |
+| **Grafik** | Geçmişte gerçek fiyat, verilen aralığın içinde kaldı mı? |
+| **Hesapla** | Elimdeki altın ya da param bugün ne eder, birkaç gün sonra ne kadar edebilir? |
+| **Karne** | Tahminlerin kaçı tuttu? |
+| **Modeller** | Hangi yöntemler denendi, hangisi neden kazandı? |
+| **[Ayrıntılı analiz](https://03betulpehlivan.github.io/turkey-gold-price-forecast/analiz.html)** | Kriz yılları, istatistik testleri, işe yaramayan denemeler ve sözlük |
+
+**Grafik.** Sarı alan sistemin verdiği aralığı, beyaz çizgi gerçek fiyatı gösterir.
+
+<img src="docs/figures/site_grafik.jpg" alt="Verilen aralık ve gerçek fiyat, son 3 ay" width="100%">
+
+<details>
+<summary><b>Hesaplayıcı: 10 gram altın ne eder?</b></summary>
+<br>
+<img src="docs/figures/site_hesap.jpg" alt="Hesaplayıcı bölümü" width="100%">
 </details>
 
 <details>
-<summary><b>🏆 16 yöntem nasıl sıralandı?</b></summary>
+<summary><b>Yıl takvimi: 2026'nın her günü</b></summary>
 <br>
-<img src="docs/figures/readme_yarisma.png" alt="16 yöntemin yarışması" width="100%">
 
-Basit istatistikten yapay zekâya kadar: GARCH ailesi, HAR, Markov rejim modeli, XGBoost, Amazon Chronos ve birleşimleri. Hedeften çok sapan yöntemler elendi.
+Her kare bir iş günüdür. 2026'daki 243 iş gününün 190'ında fiyat %80 aralığın, 232'sinde %95 aralığın içinde kaldı. Bu hesap geriye dönük yapılmıştır; model her gün için yalnızca o güne kadarki fiyatları görmüştür.
 
-<img src="docs/figures/yarisma.png" alt="Aralık genişliği karşılaştırması" width="100%">
+<img src="docs/figures/site_takvim.jpg" alt="2026 yılının her günü" width="100%">
 </details>
 
 ---
 
-## 🧭 Sonuç 2: Bugün yükselir mi?
-
-Borsa İstanbul akşam kapanır, ama dünya piyasası gece boyunca çalışmaya devam eder:
+## Sistem nasıl çalışıyor?
 
 ```mermaid
 flowchart LR
-    A["🌙 Akşam<br/>Gram altın kapanır"] --> B["🌍 Gece<br/>Ons ve dolar değişir"]
-    B --> C["☀️ Sabah 07:30<br/>ons × dolar ÷ 31,1035"]
-    C --> D{"Dünkü kapanıştan<br/>yüksek mi?"}
-    D -- "Belirgin yüksek" --> E["📈 Güçlü yükseliş"]
-    D -- "Biraz yüksek" --> F["↗️ Yükseliş"]
-    D -- "Değil" --> G["➡️ Yükseliş beklenmiyor"]
-```
-
-Bu "dünya fiyatı farkı" kuralı 2022'ye kadarki veriyle kuruldu ve 2023–2026'da önceden kaydedilmiş bir sınavda denendi:
-
-<img src="docs/figures/readme_yon.png" alt="Yön tahmini sınav sonuçları" width="100%">
-
-| Sinyal | Gün sayısı | Doğru çıktı |
-| --- | :---: | :---: |
-| 📈 Güçlü yükseliş | 175 | **%79** (altın yükseldi) |
-| ↗️ Yükseliş | 175 | **%66** (altın yükseldi) |
-| ➡️ Yükseliş beklenmiyor | 524 | **%56** (altın yükselmedi) |
-| **Toplam** | **874** | **%62,9** · yazı-tura: %50 |
-
-21 Aralık 2026'dan beri yön tahmini de her sabah, gün başlamadan, değiştirilemez biçimde kaydediliyor.
-
----
-
-## 🔴 Canlı: gerçek hayatta
-
-Geçmiş üzerinde iyi sonuç almak bir şey; asıl sınav gelecek. Sistem **21 Ekim 2026'dan beri** her iş günü tahminini **gerçek fiyat belli olmadan** kaydediyor ve fiyat yayımlanınca kendiliğinden puanlıyor.
-
-<img src="docs/figures/readme_canli.png" alt="Canlı karne" width="100%">
-
-**18 Aralık 2026 itibarıyla:**
-
-| Vade | %80 aralık tuttu | %95 aralık tuttu |
-| --- | :---: | :---: |
-| Yarın | 24 / 30 | 28 / 30 |
-| 3 iş günü sonra | 20 / 28 | 27 / 28 |
-| 1 hafta sonra | 19 / 26 | 26 / 26 |
-| **Toplam** | **63 / 84 (%75)** | **81 / 84 (%96)** |
-
-📡 Güncel karne her sabah [sitede](https://03betulpehlivan.github.io/turkey-gold-price-forecast/) yenilenir. Bütün kayıtlar [research/tool/canli_aralik_log.csv](research/tool/canli_aralik_log.csv) dosyasında.
-
----
-
-## 🔒 Hile yapılamayan düzen
-
-Bir tahmin sisteminin en büyük riski, sonuca bakıp yöntemi değiştirmektir. Bu proje bunu kurallarla engeller:
-
-| | Kural |
-| :---: | --- |
-| 🧪 | **Önce kural, sonra sınav.** Hazırlık dönemi (2012–2022): yöntemler yalnızca bu veriyle denendi ve seçildi. Sınav dönemi (2023–2026): kazananlar bu yılları hiç görmeden bir kez sınandı, sonuca göre hiçbir şey değiştirilmedi. |
-| 📝 | **Ön kayıt.** Her canlı protokol, ilk tahminden önce [research/preregistration/](research/preregistration/) altına yazıldı. |
-| 🔗 | **Değiştirilemez kayıtlar.** Kayıt dosyalarına yalnızca sona satır eklenir. Her satırın parmak izi var; biri değişirse denetim yakalar. |
-| 🔐 | **Kilitli kod.** Canlı tahminde kullanılan kod kilitli; değişirse `integrity` denetimi her gün alarm verir. |
-| 🚫 | **Veri uydurulmaz.** Kaçan bir gün sonradan eklenmez; tatil günleri için fiyat uydurulmaz. |
-| ✅ | **700'den fazla otomatik test**, her kod değişikliğinde çalışır. |
-
----
-
-## ⚙️ Her sabah kendiliğinden
-
-Bilgisayarın açık olmasına gerek yok. Her şey GitHub Actions üzerinde çalışır:
-
-```mermaid
-flowchart LR
-    T["⏰ 07:30<br/>tetikleyici"] --> V["🏦 TCMB EVDS<br/>gram altın, ons, dolar"]
-    V --> M["🧠 Modeller<br/>aralık + yön"]
-    M --> K["📝 Değiştirilemez<br/>kayıt"]
-    K --> S["🌐 Site ve sunum<br/>güncellenir"]
-    V --> P["✔️ Dünkü tahminler<br/>puanlanır"]
+    V["Veri<br/>TCMB EVDS<br/>günlük kapanış fiyatı"] --> G["Günlük değişim<br/>fiyat yüzde kaç oynadı?"]
+    G --> M["Model<br/>son 750 iş gününden<br/>öğrenir"]
+    M --> A["Aralık<br/>%80 ve %95 sınırları"]
+    A --> K["Kayıt<br/>fiyat belli olmadan"]
+    K --> S["Site<br/>yayımlanır"]
+    K --> P["Karne<br/>fiyat açıklanınca<br/>puanlanır"]
     P --> S
 ```
 
-- Sabah dışarıdan bir zamanlayıcı görevi başlatır. O çalışmazsa GitHub'ın kendi zamanlayıcıları gün içinde tekrar dener.
-- Günün kaydı alındıysa sonraki denemeler veri kaynağına hiç bağlanmaz.
-- Gün sonunda hâlâ kayıt yoksa bekçi e-posta gönderir.
+1. **Veriyi alır.** Her iş günü Türkiye Cumhuriyet Merkez Bankası'nın EVDS sisteminden gram altının Borsa İstanbul kapanış fiyatı indirilir.
+2. **Değişime bakar.** Fiyatın kendisi yerine bir günde yüzde kaç değiştiği hesaplanır.
+3. **Modeli kurar.** Model yaklaşık son 3 yılın değişimlerinden öğrenir ve her ayın başında yeni verilerle baştan kurulur.
+4. **Aralığı hesaplar.** Son günler sakinse aralık daralır, hareketliyse genişler. Elle müdahale edilmez.
+5. **Kaydeder ve puanlar.** Tahmin, gerçek fiyat belli olmadan kaydedilir. Fiyat yayımlanınca tutup tutmadığı karneye işlenir.
 
 <details>
-<summary><b>Bütün otomatik görevler</b></summary>
+<summary><b>Bütün bunlar her gün kendiliğinden nasıl oluyor?</b></summary>
 <br>
 
-| Görev | Ne zaman | Ne yapar |
+Sistem GitHub Actions üzerinde, yani bulutta çalışır; kişisel bir bilgisayarın açık olması gerekmez.
+
+| Görev | Ne zaman çalışır? | Ne yapar? |
 | --- | --- | --- |
-| `sabah-bulut` | Hafta içi her sabah | Veriyi indirir, tahminleri kaydeder, siteyi yayımlar; son denemede bekçi |
-| `integrity` | Her gün ve her değişiklikte | Kilitli kodların ve kayıtların değişmediğini denetler |
-| `tests` | Kod değiştiğinde | 700'den fazla otomatik testi çalıştırır |
-| `security` | Haftada bir | Python kütüphanelerini bilinen güvenlik açıklarına karşı tarar |
-| Dependabot | Ayda bir | GitHub Actions sürümlerini izler |
+| `sabah-bulut` | İş günleri 07.30 civarında; gerekirse gün içinde yeniden dener | Veriyi indirir, tahminleri kaydeder, eskileri puanlar, siteyi yayımlar |
+| `integrity` | Her gün ve her değişiklikte | Kilitli kodların ve tahmin kayıtlarının değişmediğini denetler |
+| `tests` | Kod değiştiğinde | 729 otomatik testi çalıştırır |
+| `security` | Haftada bir | Kullanılan kütüphaneleri bilinen güvenlik açıklarına karşı tarar |
+
+Günün kaydı alındıysa sonraki denemeler veri kaynağına yeniden bağlanmaz. Gün sonunda kayıt hâlâ yoksa sistem uyarı verir.
 </details>
 
 ---
 
-## 🌐 Siteyi gez
+## Yarışan yöntemler
 
-| Sayfa | İçerik |
+En basit hesaptan yapay zekâya kadar 16 yöntem aynı verilerle ve aynı kurallarla yarıştırıldı.
+
+| Grup | Yöntemler |
 | --- | --- |
-| [**Ana sayfa**](https://03betulpehlivan.github.io/turkey-gold-price-forecast/) | Yarının aralığı, bugünün yön tahmini, piyasa durumu göstergesi, gram hesaplayıcı, canlı karne |
-| [**Canlı sunum**](https://03betulpehlivan.github.io/turkey-gold-price-forecast/sunum.html) | 12 slaytlık proje sunumu; sayılar her sabah kendiliğinden güncellenir (**F** tam ekran, **→** ilerle) |
-| [**Ayrıntılı analiz**](https://03betulpehlivan.github.io/turkey-gold-price-forecast/analiz.html) | Bütün modeller, testler, kriz yılları, denenip işe yaramayanlar ve sözlük |
+| **Basit yöntemler** | Sabit aralık, geçmiş benzer günler, EWMA, EWMA + otomatik ayar |
+| **Klasik istatistik** | ARIMA-GARCH, GARCH-t, GARCH-t + otomatik ayar, GARCH-t + Fed günleri, GJR-GARCH, HAR, HAR-X (dış piyasa verili), Markov rejim modeli |
+| **Yapay zekâ** | XGBoost, Amazon Chronos |
+| **Birleşimler** | ARIMA-GARCH + Chronos, üçlü birleşim |
+
+**Kazanan nasıl belirlendi?** Her tahmine bir puan verildi. Aralık ne kadar darsa puan o kadar düşük olur; fiyat aralığın dışına çıkarsa ceza eklenir. Puanı en düşük olan kazanır (Winkler aralık puanı). Böylece bir yöntem yalnızca çok geniş aralık vererek öne geçemez. Söylediği kadar tutmayan yöntemler elendi.
+
+| Tahmin | Kazanan yöntem |
+| --- | --- |
+| 1 iş günü sonra | **ARIMA-GARCH** |
+| 3 iş günü sonra | **ARIMA-GARCH + Chronos** |
+| 5 iş günü sonra | **ARIMA-GARCH + Chronos** |
+
+<img src="docs/figures/site_model.jpg" alt="Model yarışmasının kazananı ve puanlama kuralı" width="100%">
+
+---
+
+## Sonuçlar
+
+### Hangi yıllar ne için kullanıldı?
+
+| Dönem | Yıllar | Ne için kullanıldı? |
+| --- | --- | --- |
+| İlk eğitim | 2009–2011 | Modeller ilk kez bu verilerle kuruldu |
+| **Hazırlık dönemi** | 2012–2022 | 16 yöntem yarıştı; kazananlar yalnızca bu yıllara göre seçildi |
+| **Sınav dönemi** | 2 Ocak 2023 – 20 Ekim 2026 | Kazananlar, seçimde kullanılmayan bu yıllarda sınandı |
+| **Canlı kayıt** | 21 Ekim 2026'dan beri | Tahminler gerçek fiyat belli olmadan kaydediliyor |
+
+### Sınav döneminin sonucu
+
+| Tahmin | %80 aralık tuttu | %95 aralık tuttu | Basit yönteme göre genişlik | Puan iyileşmesi | p değeri |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| 1 iş günü sonra | %77,3 | %94,7 | **%29 daha dar** | %12,9 | 0,0005 |
+| 3 iş günü sonra | %84,3 | %96,2 | **%25 daha dar** | %13,2 | < 0,0001 |
+| 5 iş günü sonra | %84,0 | %96,2 | **%26 daha dar** | %10,0 | 0,0018 |
+
+- **Basit yöntem**, hep aynı genişlikte aralık veren yöntemdir. "%80" dediği hâlde %87–92 tutar, yani gereğinden geniştir.
+- **p değeri**, farkın şans eseri çıkma ihtimalini ölçer (Diebold–Mariano testi). 0,05'ten küçük olması, farkın büyük ihtimalle şans olmadığını gösterir.
+- 6.050 TL'lik bir fiyatta ertesi gün için verilen %80 aralığın ortalama genişliği bu sistemde 233 TL, basit yöntemde 328 TL'dir.
+
+<img src="docs/figures/yarisma.png" alt="Basit yöntem ile bu sistemin aralık genişlikleri" width="100%">
+
+### Canlı kayıt
+
+21 Ekim 2026'dan beri verilen ve 25 Aralık 2026 kapanışına kadar sonucu belli olan tahminler:
+
+| Tahmin | Sonuçlanan | %80 aralık tuttu | %95 aralık tuttu |
+| --- | :---: | :---: | :---: |
+| 1 iş günü sonra | 35 | 28 | 33 |
+| 3 iş günü sonra | 33 | 24 | 32 |
+| 5 iş günü sonra | 31 | 24 | 31 |
+| **Toplam** | **99** | **76 (%77)** | **96 (%97)** |
+
+Kayıtların tamamı herkese açıktır: [canli_aralik_log.csv](research/tool/canli_aralik_log.csv)
+
+<img src="docs/figures/site_karne.jpg" alt="Sitedeki karne bölümü" width="100%">
 
 <details>
-<summary><b>🌪️ Kriz yıllarında ne oldu?</b></summary>
+<summary><b>Kriz yıllarında ne oldu?</b></summary>
 <br>
 
-Sistem fiyat sert hareket etmeye başlayınca aralığı kendiliğinden genişletiyor, ortalık sakinleşince daraltıyor. 2021 kur krizinde bile %80 aralık %80,9 tuttu. Ani şoklarda (2020 pandemisi, 2023) zorlandı ama çökmedi; %95 aralık o yıllarda da %91–92 tuttu.
+Fiyat sert hareket etmeye başlayınca sistem aralığı kendiliğinden genişletti, ortalık sakinleşince daralttı. 2021 kur krizinde %80 aralık %80,9 tuttu. 2020 ve 2023'teki ani hareketlerde %80 aralık hedefin altında kaldı; daha geniş olan %95 aralık o yıllarda da %91–92 tuttu.
 
-<img src="docs/figures/kriz.png" alt="Kriz yıllarında aralık" width="100%">
-</details>
-
-<details>
-<summary><b>🧪 Denenip işe yaramayanlar</b></summary>
-<br>
-
-Başarısızlıklar da raporlanır: tek bir fiyat tahmini ("yarın = bugün" demekten yalnızca yüzde birkaç iyi), XGBoost ile aralık tahmini, petrol ve dolar gibi dış piyasa değişkenleri, Fed karar günleri ve finans için hazırlanmış Kronos modeli. Ayrıntılar [proje raporunda](docs/Gram_Altin_Proje_Raporu.pdf).
-
-<img src="docs/figures/sinavlar.png" alt="Bağımsız sınavlar" width="100%">
+<img src="docs/figures/kriz.png" alt="Yıllara göre aralık genişliği ve tutma oranı" width="100%">
 </details>
 
 ---
 
-## 🛠️ Kendi bilgisayarında çalıştır
+## Yön tahmini
 
-<details>
-<summary><b>Kurulum</b> (Python 3.11 ve Git gerekir)</summary>
-<br>
+Aralık tahmininden ayrı olarak, site her iş günü sabahı "altın bugün yükselir mi?" sorusuna da cevap verir. Borsa İstanbul akşam kapanır, ama ons altın ve dolar gece boyunca alınıp satılmaya devam eder. Gram altın bu gece hareketini çoğu zaman ertesi gün yansıtır.
 
-```powershell
-git clone https://github.com/03betulpehlivan/turkey-gold-price-forecast.git
-cd turkey-gold-price-forecast
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+```mermaid
+flowchart LR
+    A["Akşam<br/>gram altın kapanır"] --> B["Gece<br/>ons ve dolar değişir"]
+    B --> C["Sabah<br/>ons × dolar ÷ 31,1035"]
+    C --> D{"Dünkü kapanışa<br/>göre nerede?"}
+    D -- "Belirgin yüksek" --> E["Güçlü yükseliş"]
+    D -- "Yakın ya da biraz yüksek" --> F["Yükseliş"]
+    D -- "Daha düşük" --> G["Yükseliş beklenmiyor"]
 ```
 
-Chronos modeli isteğe bağlıdır (birkaç yüz MB indirir): `pip install -r requirements-chronos.txt`. Kurulu değilse sistem kendiliğinden ARIMA-GARCH'a döner.
+2023–2026 arasındaki 874 iş gününde sinyallerin doğru çıkma oranı:
 
-Veri için ücretsiz bir TCMB EVDS anahtarı gerekir. Anahtar yalnızca ortam değişkeninde tutulur, dosyaya yazılmaz:
+| Sinyal | Gün sayısı | Doğru çıktı |
+| --- | :---: | :---: |
+| Güçlü yükseliş | 175 | **139 gün (%79)** |
+| Yükseliş | 175 | **116 gün (%66)** |
+| Yükseliş beklenmiyor | 524 | **295 gün (%56)** |
+
+> **Bu sonuç nasıl okunmalı?** Sinyal sınırları bu dönemin verisiyle belirlendiği için tablo tek başına kanıt sayılmaz. Sınırlar 19 Aralık 2026'da donduruldu, canlı kayıt 21 Aralık'ta başladı. Yön tahmini erken aşamadadır ve canlı kayıtla izlenmektedir: [yon_ipucu_log.csv](research/tool/yon_ipucu_log.csv)
+
+---
+
+## Sonuçlara neden güvenilebilir?
+
+Bir tahmin sisteminde en büyük risk, sonuca bakıp yöntemi ya da kayıtları sonradan değiştirmektir. Bu projede bunu önleyen kurallar vardır:
+
+| Kural | Nasıl uygulanıyor? |
+| --- | --- |
+| **Gelecek veri kullanılmaz** | Her tahminde model yalnızca o güne kadarki fiyatları görür |
+| **Seçim ve sınav ayrıdır** | Kazananlar 2012–2022'ye göre seçildi, 2023–2026'da sınandı |
+| **Kurallar önceden yazılır** | Canlı kayıtların kuralları [research/preregistration/](research/preregistration/) klasöründe tarihli olarak durur |
+| **Kayıtlar değiştirilemez** | Kayıt dosyalarına yalnızca satır eklenir. Her satırın bir parmak izi (SHA-256) vardır; sonradan değişirse denetim bunu yakalar |
+| **Kaçan gün tamamlanmaz** | Kaydı zamanında alınamayan gün sonradan eklenmez |
+| **Denetim her gün çalışır** | `integrity` görevi kodları ve kayıtları her gün kontrol eder |
+
+---
+
+## Kurulum
+
+Siteyi kullanmak için kurulum gerekmez. Projeyi kendi bilgisayarınızda çalıştırmak isterseniz Windows 11, **Python 3.11** ve **Git** yeterlidir. Projeyle birlikte hazır örnek veri gelir; bu yüzden **API anahtarı gerekmez**.
+
+Komutları PowerShell'de sırayla çalıştırın:
+
+```powershell
+# 1. Projeyi indirin
+git clone https://github.com/03betulpehlivan/turkey-gold-price-forecast.git
+cd turkey-gold-price-forecast
+
+# 2. Kütüphaneleri projeye özel bir ortama kurun
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 3. Hazır örnek veriyi yerine kopyalayın (25 Aralık 2026'ya kadar)
+New-Item -ItemType Directory -Force data\processed\live | Out-Null
+Copy-Item ornek_veri\physical_gold_daily.csv data\processed\live\
+
+# 4. Siteyi üretin ve bilgisayarınızda açın
+.\.venv\Scripts\python.exe -m src.tool.site
+.\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+Ardından tarayıcıda http://127.0.0.1:8000/ adresine gidin. Durdurmak için **Ctrl+C** tuşlarına basın.
+
+Beklenen çıktılar ve denenmiş bir örnek [prompt.md](prompt.md) dosyasındadır. Örnek veriyle 1 günlük tahminler belgelerdekiyle aynı çıkar. 3 ve 5 günlük aralıklar biraz farklı olur, çünkü canlı sitede bu günler için ek olarak Chronos modeli kullanılır.
+
+<details>
+<summary><b>Güncel veriyle çalıştırma</b></summary>
+<br>
+
+Güncel fiyatlar için [TCMB EVDS](https://evds3.tcmb.gov.tr/) sitesinden ücretsiz bir anahtar alınır. Anahtar yalnızca ortam değişkeninde tutulur, hiçbir dosyaya yazılmaz:
 
 ```powershell
 setx EVDS_API_KEY "anahtarınız"
 ```
 
-Kullanım:
+Chronos modeli isteğe bağlıdır ve birkaç yüz MB indirir. Kurulu değilse sistem kendiliğinden ARIMA-GARCH kullanır:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pano.ps1   # web arayüzü: http://127.0.0.1:8000
-python -m src.tool.site                                                # sabit siteyi _site/ klasörüne üretir
-python -m src.tool.yarisma --chronos                                   # model yarışması (10-15 dakika)
-python -m src.tool.canli_karne karne                                   # ileriye dönük karne
-python -m unittest discover -s tests                                   # bütün testler
-python -m src.audit                                                    # bütünlük denetimi
+.\.venv\Scripts\python.exe -m pip install -r requirements-chronos.txt
 ```
 </details>
 
 <details>
-<summary><b>Proje yapısı</b></summary>
+<summary><b>Diğer komutlar</b></summary>
 <br>
 
-```
-src/tool/      tahmin araçları: model yarışması, canlı karne, yön tahmini, site üretici
-src/web/       web arayüzü: ana sayfa (vitrin), ayrıntılı analiz, canlı sunum
-src/api/       REST API (FastAPI)
-src/data/      veri indirme (TCMB EVDS, Yahoo Finance, Fed takvimi)
-src/models/    modeller ve sınavlar
-research/      sonuç dosyaları, ön kayıtlar, değiştirilemez tahmin kayıtları
-.github/       GitHub Actions: sabah görevi, testler, bütünlük ve güvenlik denetimi
-tests/         otomatik testler
-docs/          raporlar, sunum notları ve grafikler
-```
-</details>
+Bütün komutlar proje klasöründe çalıştırılır.
 
-<details>
-<summary><b>Teknik özet</b></summary>
-<br>
-
-- **Veri:** TCMB EVDS (Borsa İstanbul fiziki gram altın, ons, dolar kuru), Yahoo Finance, Fed karar takvimi.
-- **Modeller:** ARIMA-GARCH, GARCH-t, GJR-GARCH, EWMA, HAR, Markov rejim modeli, XGBoost, Amazon Chronos, Kronos ve birleşimleri.
-- **Değerlendirme:** aralık puanı (Winkler), tutma oranı, Kupiec ve Christoffersen testleri, Diebold–Mariano testi.
-- **Altyapı:** Python, FastAPI, GitHub Actions, GitHub Pages.
+| Komut | Ne yapar? |
+| --- | --- |
+| `.\.venv\Scripts\python.exe -m unittest discover -s tests` | 729 otomatik testi çalıştırır (birkaç dakika) |
+| `.\.venv\Scripts\python.exe -m src.audit` | Kodların ve kayıtların değişmediğini denetler |
+| `.\.venv\Scripts\python.exe -m src.tool.yarisma --chronos` | Model yarışmasını yeniden yapar (Chronos kurulu olmalıdır) |
+| `.\.venv\Scripts\python.exe -m src.report_figures` | Bu sayfadaki beyaz zeminli grafikleri kayıtlı sonuçlardan yeniden çizer |
+| `powershell -ExecutionPolicy Bypass -File scripts\pano.ps1` | Veritabanını günceller, web arayüzünü ve REST API'yi açar |
 </details>
 
 ---
 
-## 📚 Raporlar
+## Proje yapısı ve teknolojiler
 
-- 📄 [Proje raporu](docs/Gram_Altin_Proje_Raporu.pdf): amaç, yöntem, sonuçlar ve literatür taraması
-- 📖 [Literatür taraması](docs/Literatur_Taramasi_Raporu.pdf): incelenen 23 çalışma
-- 📝 [Danışman raporu](docs/danisman_raporu.md): sade dille özet
-- 🎤 [Sunum notları](docs/Sunum_Notlari.md) ve [yedek sunum (PDF)](docs/Sunum_Yedek.pdf)
+```text
+src/tool/            Aralık tahmini, model yarışması, karne, yön tahmini, site üretici
+src/web/             Web sitesi: ana sayfa ve ayrıntılı analiz
+src/api/             REST API (FastAPI)
+src/data/            Veri indirme ve hazırlama
+src/models/          İlk aşamanın modelleri ve sınavları
+src/live/            Kuralları kilitli canlı tahmin kodları
+src/audit.py         Bütünlük denetimi
+research/            Sonuç dosyaları, önceden yazılmış kurallar, tahmin kayıtları
+tests/               Otomatik testler
+ornek_veri/          Anahtarsız kurulum için hazır örnek veri
+docs/                Rapor, kılavuz, sunum ve görseller
+.github/workflows/   Her gün kendiliğinden çalışan görevler
+prompt.md            Adım adım kurulum ve doğrulama
+```
+
+| Alan | Kullanılanlar |
+| --- | --- |
+| **Dil** | Python 3.11, JavaScript, HTML, CSS |
+| **Veri** | TCMB EVDS (gram altın), Yahoo Finance (ons altın, dolar kuru, dış piyasalar), Fed toplantı takvimi |
+| **Modelleme** | arch, statsmodels, SciPy, scikit-learn, XGBoost, Chronos (PyTorch) |
+| **Değerlendirme** | Winkler aralık puanı, Kupiec ve Christoffersen testleri, Diebold–Mariano testi |
+| **Sunucu ve veritabanı** | FastAPI, SQLAlchemy, SQL Server / SQLite |
+| **Yayın ve otomasyon** | GitHub Actions, GitHub Pages |
+
+---
+
+## Belgeler
+
+| Belge | İçeriği |
+| --- | --- |
+| [Kullanım kılavuzu](docs/Kullanim_Kilavuzu.pdf) | Sitenin ekran görüntüleriyle adım adım anlatımı ve dört örnek senaryo (19 sayfa) |
+| [Proje raporu](docs/Gram_Altin_Proje_Raporu.pdf) | Kaynak araştırması, yöntem, bulgular, tartışma ve ekler (53 sayfa) |
+| [Sunum](docs/Gram_Altin_Sunum.pdf) | Projenin 17 slaytlık özeti |
+| [prompt.md](prompt.md) | Projeyi sıfırdan kurma, çalıştırma ve sonucu doğrulama adımları |
+| [Literatür taraması](docs/Literatur_Taramasi_Raporu.pdf) | Altın fiyatı tahmini üzerine yapılmış çalışmaların ayrı incelemesi (Kasım 2026) |
+
+<details>
+<summary><b>Araştırma aşamasının grafikleri ve işe yaramayan denemeler</b></summary>
+<br>
+
+Projede yalnızca iyi sonuçlar değil, işe yaramayan denemeler de raporlanmıştır. Tek fiyat tahmini, XGBoost ile aralık tahmini, dış piyasa verileri, Fed toplantı günleri ve Kronos modeli kazanan yöntemlerden daha iyi sonuç vermedi. Ayrıntılar [proje raporundadır](docs/Gram_Altin_Proje_Raporu.pdf).
+
+**Çok yüksek görünen başarılar neden yanıltıcı olabilir?** Fiyatın kendisi tahmin edilince "yarın = bugün" demek bile %99,9'luk bir uyum gösterir. Doğru ölçüldüğünde modellerin bu basit tahmini geçemediği görülür.
+
+<img src="docs/figures/sizinti.png" alt="Aynı modellerin iki farklı ölçümle sonucu" width="100%">
+
+**Tek fiyat tahmininin önceden kayıtlı sınavları.** Üç sınavın hiçbirinde "yarın = bugün" tahmininden belirgin biçimde iyi sonuç alınmadı. Bu yüzden proje aralık tahminine yöneldi.
+
+<img src="docs/figures/sinavlar.png" alt="Önceden kayıtlı üç sınavın sonuçları" width="100%">
+
+**Fiyatın ne kadar oynayacağı tahmin edilebiliyor.** GARCH modeli 11 yılın 10'unda, oynaklığı sabit varsayan yöntemi geçti.
+
+<img src="docs/figures/oynaklik.png" alt="Oynaklık modellerinin yıllara göre sonucu" width="100%">
+
+**Yurt içi fiyat ile dünya fiyatı arasındaki fark.** 2022'ye kadar bu fark sıfıra yakın seyretti.
+
+<img src="docs/figures/prim.png" alt="Fiziki altın priminin yıllara göre değeri" width="100%">
+
+**Kaç tahmin yeterli?** 120 tahminlik bir kaydın hangi büyüklükteki farkı ne kadar güvenle gösterebileceği.
+
+<img src="docs/figures/guc.png" alt="Güç analizi" width="100%">
+</details>
+
+---
+
+## Sınırlar
+
+- Fiyat, Borsa İstanbul'un günlük kapanış fiyatıdır. Kuyumcu fiyatları alış satış farkı yüzünden biraz farklı olabilir.
+- Site anlık fiyat göstermez. Merkez Bankası kapanış fiyatını yayımladıktan sonra, iş günlerinde yenilenir.
+- %80 aralık 10 günün yaklaşık 2'sinde tutmaz. Beklenmedik haberler fiyatı aralığın dışına çıkarabilir.
+- Canlı kayıt iki aylıktır ve yeni tahminlerle büyümektedir. Kesin yargı için daha uzun süre gerekir.
 
 ---
 
 <div align="center">
 
-**MIT Lisansı** · Bu proje araştırma ve eğitim amaçlıdır. Buradaki tahminler **yatırım tavsiyesi değildir.**
+[MIT Lisansı](LICENSE) ile paylaşılmıştır.
+
+**Bu bir öğrenci projesidir. Buradaki tahminler yatırım tavsiyesi değildir.**
 
 </div>

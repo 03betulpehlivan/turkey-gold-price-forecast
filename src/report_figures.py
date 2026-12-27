@@ -2,7 +2,7 @@
 Rapor Grafikleri
 ================
 Kullanim (proje kokunden):  python -m src.report_figures
-Cikti: docs/figures/*.png  (danisman raporu ve README bu dosyalari gosterir)
+Cikti: docs/figures/*.png  (README bu dosyalari gosterir)
 
 Grafikler YALNIZCA depodaki kayitli sonuc dosyalarindan (research/...) cizilir; veri indirmez, model
 calistirmaz. Bu yuzden her grafik, sonuc dosyalariyla birlikte yeniden uretilebilir.

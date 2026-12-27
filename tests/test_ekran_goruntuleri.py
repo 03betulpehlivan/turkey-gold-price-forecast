@@ -1,7 +1,7 @@
 """
 Ekran goruntuleri araci testi: src/ekran_goruntuleri.py
 Calistirma: python -m unittest tests.test_ekran_goruntuleri -v
-Tarayici acilmaz; secicilerin sayfada, goruntulerin raporda ve depoda oldugu kontrol edilir.
+Tarayici acilmaz; secicilerin sayfada, README'deki goruntu ve baglantilarin depoda oldugu kontrol edilir.
 """
 
 from pathlib import Path
@@ -33,13 +33,21 @@ class TestEkranGoruntuleri(unittest.TestCase):
         for fn in ("function gosteriDur(", "function gosteriGit("):            # aracin cagirdigi sayfa islevleri
             self.assertIn(fn, js)
 
-    def test_report_uses_every_screenshot_and_files_are_committed(self):
-        report = (PROJECT_ROOT / "docs" / "danisman_raporu.md").read_text(encoding="utf-8")
-        for ad in eg.EKRANLAR:
-            self.assertIn(f"figures/{ad}.png", report, ad)
-            p = PROJECT_ROOT / "docs" / "figures" / f"{ad}.png"
-            self.assertTrue(p.exists(), f"{p} yok: pano acikken python -m src.ekran_goruntuleri")
-            self.assertEqual(p.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", ad)
+    def test_readme_images_and_links_exist(self):
+        readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+        gorsel = re.findall(r'<img src="([^"]+)"', readme) + re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", readme)
+        yerel = [g for g in gorsel if not g.startswith("http")]
+        self.assertGreaterEqual(len(yerel), 5)
+        for g in yerel:
+            bas = (PROJECT_ROOT / g).read_bytes()[:8]
+            self.assertTrue(bas == b"\x89PNG\r\n\x1a\n" or bas[:3] == b"\xff\xd8\xff", g)
+        for b in re.findall(r"\]\(([^)\s]+)\)", readme) + re.findall(r'href="([^"]+)"', readme):
+            if not b.startswith(("http", "#")):
+                self.assertTrue((PROJECT_ROOT / b).exists(), f"README baglantisi bos: {b}")
+        basliklar = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-")
+                     for h in re.findall(r"^#+ (.+)$", readme, re.M)}
+        for b in re.findall(r"\]\(#([^)]+)\)", readme):                        # icindekiler: her satirin basligi var
+            self.assertIn(b, basliklar)
 
     def test_missing_playwright_is_reported(self):
         out = io.StringIO()

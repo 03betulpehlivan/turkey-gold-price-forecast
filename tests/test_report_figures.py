@@ -33,20 +33,18 @@ class TestFigures(unittest.TestCase):
             self.assertGreater(p.stat().st_size, 10000)
 
     def test_committed_figures_exist_for_report(self):
-        report = (PROJECT_ROOT / "docs" / "danisman_raporu.md").read_text(encoding="utf-8")
+        readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
         for name in rf.FIGURES:
             self.assertTrue((PROJECT_ROOT / "docs" / "figures" / f"{name}.png").exists(), name)
-            self.assertIn(f"figures/{name}.png", report)
+            self.assertIn(f"docs/figures/{name}.png", readme)
 
     def test_report_and_readme_use_plain_terms(self):
-        for name in ("docs/danisman_raporu.md", "README.md"):
-            text = (PROJECT_ROOT / name).read_text(encoding="utf-8")
-            self.assertNotIn("se\u00e7im d\u00f6nemi", text.lower(), name)       # siyasi secimle karisiyordu
-            self.assertIn("Haz\u0131rl\u0131k d\u00f6nemi", text, name)
-            self.assertIn("S\u0131nav d\u00f6nemi", text, name)
-        report = (PROJECT_ROOT / "docs" / "danisman_raporu.md").read_text(encoding="utf-8")
-        self.assertNotIn("yine %95 g\u00fcvenilir", report)                     # %80 genislik ile %95 tutma karismasin
-        self.assertIn("arife", report)
+        text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("se\u00e7im d\u00f6nemi", text.lower())                  # siyasi secimle karisiyordu
+        self.assertIn("Haz\u0131rl\u0131k d\u00f6nemi", text)
+        self.assertIn("S\u0131nav d\u00f6nemi", text)
+        self.assertNotIn("yine %95 g\u00fcvenilir", text)                        # %80 genislik ile %95 tutma karismasin
+        self.assertIn("arife", text)
 
     def test_width_figure_reports_80_percent_hit_rate(self):
         src = inspect.getsource(rf.fig_yarisma)
