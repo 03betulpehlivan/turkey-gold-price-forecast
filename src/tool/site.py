@@ -9,6 +9,8 @@ sunar; bu modul ayni API'yi (src/api/app.py) bir kez cagirip yanitlarini JSON do
 dosyalarini bu dosyalari okuyacak bicimde kopyalar. Kaynak dosyalar (src/web/) DEGISMEZ:
   - "/static/..." ve "/api/tahmin/X" mutlak yollari goreli yola cevrilir (site bir alt klasorde yayimlanir),
   - sunucu gerektiren baglantilar (ilk asama panosu, API belgeleri) GitHub deposu ve raporlarla degistirilir.
+  - tasarim ve betik adreslerine icerigin ozeti eklenir (vitrin.css?v=...): dosya degisince adresi de degisir,
+    tarayici onbellekteki eski tasarimi yeni sayfayla birlikte kullanamaz.
 Veri yoksa ya da bir uc nokta hata verirse site URETILMEZ (yarim site yayimlanmaz).
 
 Sayfalar:
@@ -17,6 +19,7 @@ Sayfalar:
   - sunum.html  : canli sunum (src/web/sunum.*): sayilar ayni JSON dosyalarindan, her sabah kendiliginden guncel.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -80,6 +83,16 @@ def vitrin_betik(js: str, ad: str = "vitrin.js") -> str:
     return js
 
 
+def surumle(html: str, kok: Path) -> str:
+    """static/X.css ve static/X.js adreslerine dosya iceriginin ozetini ekler (onbellekte eski dosya kalmasin)."""
+    def ekle(m):
+        f = kok / m.group(2)
+        if not f.is_file():
+            raise SiteHatasi(f"sayfanin istedigi dosya yok: {m.group(2)}")
+        return f'{m.group(1)}"{m.group(2)}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:10]}"'
+    return re.sub(r'((?:href|src)=)"(static/[\w.-]+\.(?:css|js))"', ekle, html)
+
+
 def uret(cikti: Path = None, client=None, now: datetime = None) -> dict:
     cikti = Path(cikti or CIKTI)
     v = veriler(client)                                  # once veri: hata varsa eski site oldugu gibi kalir
@@ -98,6 +111,9 @@ def uret(cikti: Path = None, client=None, now: datetime = None) -> dict:
     (gecici / "analiz.html").write_text(sayfa((WEB / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     (gecici / "static" / "ana.js").write_text(betik((WEB / "ana.js").read_text(encoding="utf-8")), encoding="utf-8")
     shutil.copyfile(WEB / "ana.css", gecici / "static" / "ana.css")
+    for ad in ("index.html", "analiz.html", "sunum.html"):
+        f = gecici / ad
+        f.write_text(surumle(f.read_text(encoding="utf-8"), gecici), encoding="utf-8")
     for u, d in v.items():
         (gecici / "api" / "tahmin" / f"{u}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     durum = {"uretildi_utc": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"),

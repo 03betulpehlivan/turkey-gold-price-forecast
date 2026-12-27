@@ -3,6 +3,7 @@ src/tool/site.py testleri: herkese acik sabit site (GitHub Pages). Gecici klasor
 """
 from pathlib import Path
 from unittest import mock
+import hashlib
 import json
 import re
 import shutil
@@ -24,6 +25,7 @@ VJS = (PROJECT_ROOT / "src" / "web" / "vitrin.js").read_text(encoding="utf-8")
 VHTML = (PROJECT_ROOT / "src" / "web" / "vitrin.html").read_text(encoding="utf-8")
 SJS = (PROJECT_ROOT / "src" / "web" / "sunum.js").read_text(encoding="utf-8")
 SHTML = (PROJECT_ROOT / "src" / "web" / "sunum.html").read_text(encoding="utf-8")
+SURUM = re.compile(r"\?v=[0-9a-f]{10}")
 
 
 class Yanit:
@@ -64,8 +66,8 @@ class TestSite(unittest.TestCase):
         d = site.uret(self.out, SahteIstemci())
         self.assertEqual(d["bilgi_gunu"], "2026-11-13")
         html = (self.out / "analiz.html").read_text(encoding="utf-8")            # ayrintili analiz sayfasi
-        self.assertIn('href="static/ana.css"', html)
-        self.assertIn('src="static/ana.js"', html)
+        self.assertRegex(html, r'href="static/ana\.css\?v=[0-9a-f]{10}"')
+        self.assertRegex(html, r'src="static/ana\.js\?v=[0-9a-f]{10}"')
         self.assertNotIn('"/static/', html)
         self.assertNotIn('href="/detay"', html)                                     # sunucu gerektiren baglantilar yok
         self.assertNotIn('href="/docs"', html)
@@ -83,9 +85,9 @@ class TestSite(unittest.TestCase):
         """Ana sayfa (index.html) sade vitrindir; ayrintili sayfaya baglanir, yalnizca yayimlanan JSON'lari okur."""
         site.uret(self.out, SahteIstemci())
         html = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(html, VHTML)
-        self.assertIn('href="static/vitrin.css"', html)
-        self.assertIn('src="static/vitrin.js"', html)
+        self.assertEqual(SURUM.sub("", html), VHTML)                                # surum ozeti disinda kaynakla ayni
+        self.assertRegex(html, r'href="static/vitrin\.css\?v=[0-9a-f]{10}"')
+        self.assertRegex(html, r'src="static/vitrin\.js\?v=[0-9a-f]{10}"')
         self.assertIn('href="analiz.html"', html)
         self.assertIn("yatırım tavsiyesi değildir", html)
         self.assertNotRegex(html, r'(href|src)="/')                                 # mutlak yol yok (alt klasorde yayin)
@@ -100,10 +102,10 @@ class TestSite(unittest.TestCase):
         """Sunum (sunum.html) ayni JSON dosyalarini goreli yolla okur; her sabah siteyle birlikte guncellenir."""
         site.uret(self.out, SahteIstemci())
         html = (self.out / "sunum.html").read_text(encoding="utf-8")
-        self.assertEqual(html, SHTML)
-        self.assertIn('src="static/sunum.js"', html)
-        self.assertIn('href="static/sunum.css"', html)
-        self.assertIn('href="static/vitrin.css"', html)                             # renkler ve cam kartlar ortak
+        self.assertEqual(SURUM.sub("", html), SHTML)
+        self.assertRegex(html, r'src="static/sunum\.js\?v=')
+        self.assertRegex(html, r'href="static/sunum\.css\?v=')
+        self.assertRegex(html, r'href="static/vitrin\.css\?v=')                           # renkler ve cam kartlar ortak
         self.assertNotRegex(html, r'(href|src)="/')
         self.assertEqual(len(re.findall(r'<section class="slayt', html)), 12)
         js = (self.out / "static" / "sunum.js").read_text(encoding="utf-8")
@@ -115,6 +117,24 @@ class TestSite(unittest.TestCase):
         self.assertTrue((self.out / "static" / "sunum.css").exists())
         with self.assertRaises(site.SiteHatasi):
             site.vitrin_betik('fetch("/api/tahmin/ufuklar")', "sunum.js")
+
+    def test_static_links_change_with_content(self):
+        """Tasarim ya da betik degisince adresi de degisir: tarayici eski tasarimi yeni sayfayla kullanamaz."""
+        site.uret(self.out, SahteIstemci())
+        for ad in ("index.html", "analiz.html", "sunum.html"):
+            html = (self.out / ad).read_text(encoding="utf-8")
+            baglar = re.findall(r'(?:href|src)="(static/[^"?]+)(?:\?v=([0-9a-f]{10}))?"', html)
+            self.assertGreaterEqual(len(baglar), 2)
+            for dosya, surum in baglar:
+                self.assertEqual(surum, hashlib.sha256((self.out / dosya).read_bytes()).hexdigest()[:10], (ad, dosya))
+        ornek = '<link rel="stylesheet" href="static/vitrin.css">'
+        once = site.surumle(ornek, self.out)
+        self.assertEqual(once, site.surumle(ornek, self.out))                       # icerik ayniysa adres ayni
+        with open(self.out / "static" / "vitrin.css", "a", encoding="utf-8") as f:
+            f.write("/* degisti */")
+        self.assertNotEqual(once, site.surumle(ornek, self.out))
+        with self.assertRaises(site.SiteHatasi):                                    # olmayan dosyaya baglanti: site uretilmez
+            site.surumle('<script src="static/yok.js"></script>', self.out)
 
     def test_showcase_unknown_endpoint_refused(self):
         with self.assertRaises(site.SiteHatasi):
