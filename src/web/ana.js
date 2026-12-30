@@ -57,6 +57,12 @@ async function al(url) {
   }
   return r.json();
 }
+/* Her hucreye sutun adini yazar: telefonda satirlar kutuya donusur, sutun adi hucrenin ustunde gorunur (ana.css). */
+function etiketle(tbl) {
+  const adlar = [...tbl.querySelectorAll("thead th")].map(th => th.textContent);
+  tbl.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.ad = adlar[i]; }));
+  return tbl;
+}
 const sayi = (v, d = 0) => Number(v).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const yuzde = (v, d = 1) => "%" + sayi(v, d);
 const tarih = iso => { const [y, m, g] = iso.split("-").map(Number); return `${g} ${AY[m - 1]} ${y}`; };
@@ -424,7 +430,7 @@ function tekrarKur(g) {
 function tablolar(g) {
   const son = g.slice(-15).reverse();
   const t80 = son.filter(r => icinde(r.gercek, r.lo80, r.hi80)).length;
-  const tbl = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Gün"), el("th", {}, "%80 aralık (TL)"),
+  const tbl = el("table", { class: "satirli" }, el("thead", {}, el("tr", {}, el("th", {}, "Gün"), el("th", {}, "%80 aralık (TL)"),
     el("th", {}, "%95 aralık (TL)"), el("th", {}, "Gerçekleşen"), el("th", {}, "Sonuç"))));
   const gov = el("tbody");
   son.forEach(r => {
@@ -434,12 +440,13 @@ function tablolar(g) {
       el("td", { class: ok ? "tuttu" : "tutmadi" }, ok ? "tuttu" : (ok95 ? "tutmadı (%95 tuttu)" : "tutmadı"))));
   });
   tbl.append(gov);
+  etiketle(tbl);
   document.getElementById("panel-aralik").replaceChildren(
     el("p", { class: "giris" }, `${son.length} günün ${t80} tanesinde fiyat %80 aralığın içinde kaldı. ` +
       "Bu sonuçlar sonradan hesaplandı, ama her gün için model yalnızca o güne kadarki fiyatları gördü."), tbl);
   const sapmalar = son.map(r => r.gercek - (r.lo80 + r.hi80) / 2);
   const ort = sapmalar.reduce((a, b) => a + Math.abs(b), 0) / Math.max(sapmalar.length, 1);
-  const mt = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Gün"), el("th", {}, "Merkez tahmin"),
+  const mt = el("table", { class: "satirli" }, el("thead", {}, el("tr", {}, el("th", {}, "Gün"), el("th", {}, "Merkez tahmin"),
     el("th", {}, "Gerçekleşen"), el("th", {}, "Sapma"))));
   const mg = el("tbody");
   son.forEach((r, k) => {
@@ -448,6 +455,7 @@ function tablolar(g) {
       el("td", {}, `${sayi(r.gercek)} TL`), el("td", { class: "sapma" }, yon)));
   });
   mt.append(mg);
+  etiketle(mt);
   const m = MERKEZ[1];
   document.getElementById("panel-merkez").replaceChildren(
     el("p", { class: "giris" }, `Merkez tahmin, %80 aralığın tam ortasıdır. “Eksik”: tahmin gerçekleşenden düşük kaldı. “Fazla”: tahmin gerçekleşenden yüksek kaldı. ` +
@@ -528,7 +536,7 @@ async function canliKarne() {
       el("p", { class: "buyuk" }, u.puanlanan ? `${u.tuttu80}/${u.puanlanan}` : "—"),
       el("p", { class: "alt" }, u.puanlanan ? "%80 aralık tuttu" : "henüz sonuçlanan tahmin yok"),
       el("p", { class: "satir" }, u.puanlanan ? `%95 aralık: ${u.tuttu95}/${u.puanlanan} tuttu. ${u.kayit - u.puanlanan} tahmin bekliyor.` : `${u.kayit} tahmin bekliyor`))));
-    const tbl = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Tahmin günü"), el("th", {}, "Ne kadar sonrası"),
+    const tbl = el("table", { class: "satirli tahminli" }, el("thead", {}, el("tr", {}, el("th", {}, "Tahmin günü"), el("th", {}, "Ne kadar sonrası"),
       el("th", {}, "%80 aralık (TL)"), el("th", {}, "Gerçekleşen"), el("th", {}, "Sonuç"))));
     const gov = el("tbody");
     d.son_kayitlar.slice().reverse().forEach(r => gov.append(el("tr", {}, el("td", {}, kisa(r.bilgi_gunu)),
@@ -537,7 +545,7 @@ async function canliKarne() {
       el("td", { class: r.in80 === true ? "tuttu" : (r.in80 === false ? "tutmadi" : "") },
          r.in80 == null ? "—" : (r.in80 ? "tuttu" : "tutmadı")))));
     tbl.append(gov);
-    document.getElementById("canli-son").replaceChildren(tbl);
+    document.getElementById("canli-son").replaceChildren(etiketle(tbl));
   } catch (e) {
     ozet.textContent = `İleriye dönük karne okunamadı (${e.message}).`;
   }
@@ -739,11 +747,16 @@ function yarisCiz() {
 /* ---------- Ust menu: bulunulan bolumu isaretle ---------- */
 function menu() {
   if (!("IntersectionObserver" in window)) return;
-  const linkler = [...document.querySelectorAll("#menu a")];
+  const nav = document.getElementById("menu"), linkler = [...document.querySelectorAll("#menu a")];
   const io = new IntersectionObserver(es => {
     es.forEach(x => {
       if (!x.isIntersecting) return;
       linkler.forEach(a => a.classList.toggle("burada", a.getAttribute("href") === `#${x.target.id}`));
+      const b = linkler.find(a => a.classList.contains("burada"));
+      if (b && nav.scrollWidth > nav.clientWidth) {                 // telefon: menu yana kayar, bulunulan bolum gorunur kalir
+        const n = nav.getBoundingClientRect(), k = b.getBoundingClientRect();
+        nav.scrollTo({ left: nav.scrollLeft + k.left - n.left - (n.width - k.width) / 2, behavior: AZ_HAREKET ? "auto" : "smooth" });
+      }
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   document.querySelectorAll("main > section").forEach(s => io.observe(s));
@@ -751,6 +764,7 @@ function menu() {
 
 async function hepsi() {
   noktalar(); sekmeler(); menu();
+  etiketle(document.querySelector(".kaynaklar"));
   try { (await al("/api/tahmin/merkez")).ufuklar.forEach(m => { MERKEZ[m.ufuk_gun] = m; }); } catch (e) { MERKEZ = {}; }
   document.getElementById("oynat").addEventListener("click", oynat);
   document.querySelectorAll("#duzey-sec button").forEach(b => b.addEventListener("click", () => {

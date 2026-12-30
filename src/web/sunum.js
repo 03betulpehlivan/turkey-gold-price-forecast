@@ -54,7 +54,12 @@ const slaytlar = [...document.querySelectorAll(".slayt")];
 const girisler = {};          // slayt adi -> slayta her girildiginde calisan islev
 let simdiki = -1;
 
+// Dik tutulan telefonda sahne kucultulmez; slaytlar ekran genisligine gore dizilir (sunum.css sonundaki telefon bolumu).
+const TELEFON = window.matchMedia("(max-width: 600px) and (orientation: portrait)");
+const telefonda = () => !PDF && TELEFON.matches;
+
 function olcekle() {
+  if (telefonda()) { $("sahne").style.transform = "none"; return; }
   const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
   $("sahne").style.transform = `scale(${s}) translate(-50%, -50%)`;
 }
@@ -63,6 +68,7 @@ function git(i) {
   i = Math.max(0, Math.min(slaytlar.length - 1, i));
   if (i === simdiki) return;
   slaytlar.forEach((s, j) => { s.classList.toggle("aktif", j === i); s.classList.toggle("once", j < i); });
+  slaytlar[i].scrollTop = 0;
   simdiki = i;
   yaz("sayac", `${i + 1} / ${slaytlar.length}`);
   $("ilerleme").style.width = `${(100 * (i + 1)) / slaytlar.length}%`;
@@ -85,6 +91,19 @@ document.addEventListener("click", (e) => {
   git(simdiki + (e.clientX > window.innerWidth / 3 ? 1 : -1));
 });
 window.addEventListener("resize", olcekle);
+TELEFON.addEventListener("change", () => {                          // telefon cevrilince grafikler yeni olcuyle cizilir
+  olcekle();
+  const f = simdiki >= 0 && girisler[slaytlar[simdiki].dataset.ad];
+  if (f) f();
+});
+let dokunus = null;                                                // telefonda parmakla yana kaydirma
+document.addEventListener("touchstart", (e) => { dokunus = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!dokunus || !telefonda()) return;
+  const dx = e.changedTouches[0].clientX - dokunus.clientX, dy = e.changedTouches[0].clientY - dokunus.clientY;
+  dokunus = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) git(simdiki + (dx < 0 ? 1 : -1));
+}, { passive: true });
 
 // Ogeleri sirayla belirt: .belir sinifi ve --s sira numarasi
 function sirala() {
@@ -108,7 +127,10 @@ function seciciKur(kutu, sec) {
 // Bir SVG'ye fiyat cizgisi (ve istenirse tahmin bandi) cizer; cizgi soldan saga akar.
 function fiyatCiz(svg, gunler, W, H, bant) {
   svg.innerHTML = "";
-  const sol = 90, sag = 16, ust = 16, alt = 40;
+  const dar = telefonda();
+  if (dar) { W = svg.clientWidth; H = svg.clientHeight; }           // telefonda cizim, kutunun gercek olcusunde
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const sol = dar ? 46 : 90, sag = dar ? 6 : 16, ust = dar ? 10 : 16, alt = dar ? 28 : 40;
   const lo = Math.min(...gunler.map((d) => (bant ? Math.min(d.lo80, d.gercek) : d.gercek)));
   const hi = Math.max(...gunler.map((d) => (bant ? Math.max(d.hi80, d.gercek) : d.gercek)));
   const pay = (hi - lo) * 0.06, ymin = lo - pay, ymax = hi + pay;
@@ -117,13 +139,14 @@ function fiyatCiz(svg, gunler, W, H, bant) {
   const adim = [100, 200, 250, 500, 1000].find((k) => (ymax - ymin) / k <= 6);
   for (let v = Math.ceil(ymin / adim) * adim; v <= ymax; v += adim) {
     svg.appendChild(svgEl("line", { x1: sol, x2: W - sag, y1: Y(v), y2: Y(v), class: "eksen-cizgi" }));
-    const t = svgEl("text", { x: sol - 14, y: Y(v) + 7, "text-anchor": "end", class: "eksen-yazi" }); t.textContent = tl.format(v); svg.appendChild(t);
+    const t = svgEl("text", { x: sol - (dar ? 9 : 14), y: Y(v) + (dar ? 4 : 7), "text-anchor": "end", class: "eksen-yazi" }); t.textContent = tl.format(v); svg.appendChild(t);
   }
-  let ay = "";
+  let ay = "", sira = 0;
   gunler.forEach((d, i) => {
     const a = d.tarih.slice(0, 7);
     if (a !== ay && i < gunler.length - 8) {
       ay = a;
+      if (dar && sira++ % 2) return;                                // telefonda iki ayda bir etiket
       const t = svgEl("text", { x: X(i), y: H - 8, class: "eksen-yazi" }); t.textContent = tarih(d.tarih, { month: "short" }); svg.appendChild(t);
     }
   });
@@ -139,7 +162,7 @@ function fiyatCiz(svg, gunler, W, H, bant) {
   svg.appendChild(cizgi);
   if (bant) {
     gunler.forEach((d, i) => {
-      if (d.gercek < d.lo80 || d.gercek > d.hi80) svg.appendChild(svgEl("circle", { cx: X(i), cy: Y(d.gercek), r: 5, fill: "#ef7d63", stroke: "#0b0c10", "stroke-width": 2 }));
+      if (d.gercek < d.lo80 || d.gercek > d.hi80) svg.appendChild(svgEl("circle", { cx: X(i), cy: Y(d.gercek), r: dar ? 3 : 5, fill: "#ef7d63", stroke: "#0b0c10", "stroke-width": 2 }));
     });
   }
   if (!HAREKET_AZ) {

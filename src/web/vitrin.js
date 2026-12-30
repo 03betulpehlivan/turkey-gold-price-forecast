@@ -258,7 +258,8 @@ function grafik(gunlerTum, ay) {
   const bas = new Date(y, a - 1 - ay, g).toISOString().slice(0, 10);
   const gunler = ay >= 12 ? gunlerTum : gunlerTum.filter((d) => d.tarih >= bas);
   const W = kap.clientWidth || 800, H = kap.clientHeight || 380;
-  const sol = 56, sag = 14, ust = 14, alt = 30;
+  const dar = W < 480;                                              // telefon: daha az tarih, daha genis cizim alani
+  const sol = dar ? 46 : 56, sag = dar ? 8 : 14, ust = 14, alt = 30;
   const lo = Math.min(...gunler.map((d) => Math.min(d.lo80, d.gercek)));
   const hi = Math.max(...gunler.map((d) => Math.max(d.hi80, d.gercek)));
   const pay = (hi - lo) * 0.06;
@@ -283,7 +284,7 @@ function grafik(gunlerTum, ay) {
     t.textContent = tl.format(v);
     eksen.appendChild(t);
   }
-  const ayAdim = Math.max(1, Math.round(gunler.length / 6));
+  const ayAdim = Math.max(1, dar ? Math.ceil(gunler.length / 4) : Math.round(gunler.length / 6));
   gunler.forEach((d, i) => {
     if (i % ayAdim !== 0) return;
     const t = svgEl("text", { x: X(i), y: H - 8, "text-anchor": "middle" });
@@ -323,7 +324,9 @@ function grafik(gunlerTum, ay) {
     satir(`O günkü fiyat: ${tl.format(d.gercek)} TL`);
     satir(tuttu ? "Tahmin tuttu" : "Fiyat aralığın dışına çıktı", tuttu ? "ok" : "no");
     ipucu.hidden = false;
-    ipucu.style.left = `${Math.min(Math.max((X(i) * r.width) / W + 22, 110), r.width - 90)}px`;
+    const yarim = ipucu.offsetWidth / 2 + 6, kart = ipucu.parentNode.clientWidth;
+    ipucu.style.left = dar ? `${Math.min(Math.max((X(i) * r.width) / W + 14, yarim), kart - yarim)}px`
+      : `${Math.min(Math.max((X(i) * r.width) / W + 22, 110), r.width - 90)}px`;
     ipucu.style.top = `${(Y(d.gercek) * r.height) / H + 22}px`;
   };
   const gizle = () => { ipucu.hidden = true; imlec.setAttribute("visibility", "hidden"); isaret.setAttribute("visibility", "hidden"); };
@@ -520,11 +523,24 @@ function takvim(gunler, yil) {
   yaz("takvim-baslik", `${yil} yılının her günü, tek bakışta`);
   kutu.innerHTML = "";
   kutu.style.setProperty("--hafta", sonHafta + 1);
-  ["Pzt", "Sal", "Çar", "Per", "Cum"].forEach((g, i) => {
-    const e = oge("span", "tk-gun", g);
-    e.style.gridRow = i + 2; e.style.gridColumn = 1;
+  // Her ogenin iki yeri var: genis ekranda tek uzun serit (--r, --c), telefonda 14 haftalik satirlar (--dr, --dc). Secim CSS'te.
+  const DILIM = 14;
+  const yerlestir = (e, satir, h, en = 1) => {
+    const d = Math.floor(h / DILIM), k = h % DILIM;
+    e.style.setProperty("--r", satir);
+    e.style.setProperty("--c", en > 1 ? `${h + 2} / span ${en}` : h + 2);
+    e.style.setProperty("--dr", d * 6 + satir);
+    e.style.setProperty("--dc", en > 1 ? `${k + 2} / span ${Math.min(en, DILIM - k)}` : k + 2);
     kutu.appendChild(e);
-  });
+  };
+  for (let d = 0; d * DILIM <= sonHafta; d++) {
+    ["Pzt", "Sal", "Çar", "Per", "Cum"].forEach((g, i) => {
+      const e = oge("span", d ? "tk-gun tk-ek" : "tk-gun", g);
+      e.style.setProperty("--r", i + 2); e.style.setProperty("--c", 1);
+      e.style.setProperty("--dr", d * 6 + i + 2); e.style.setProperty("--dc", 1);
+      kutu.appendChild(e);
+    });
+  }
   let ay = "", sonSutun = -9;
   const goster = (d, e) => {
     bilgi.replaceChildren(oge("b", "", tarih(d.tarih, { day: "numeric", month: "long", weekday: "long" })),
@@ -540,21 +556,23 @@ function takvim(gunler, yil) {
       ay = d.tarih.slice(0, 7);
       if (h - sonSutun >= 3) {
         const e = oge("span", "tk-ay", tarih(d.tarih, { month: "short" }));
-        e.style.gridRow = 1; e.style.gridColumn = `${h + 2} / span 4`;
-        kutu.appendChild(e);
+        yerlestir(e, 1, h, 4);
         sonSutun = h;
       }
     }
     const e = oge("i", `tk-${sonucu(d)}`);
-    e.style.gridRow = nesne(d.tarih).getUTCDay() + 1;
-    e.style.gridColumn = h + 2;
     e.style.transitionDelay = `${h * 16}ms`;
     e.addEventListener("pointerenter", () => goster(d, e));
     e.addEventListener("click", () => goster(d, e));
-    kutu.appendChild(e);
+    e.goster = () => goster(d, e);
+    yerlestir(e, nesne(d.tarih).getUTCDay() + 1, h);
     sonEl = e;
   });
   goster(gunler[gunler.length - 1], sonEl);
+  kutu.addEventListener("touchmove", (o) => {                       // parmagi karelerin uzerinde gezdirince gunler okunur
+    const e = document.elementFromPoint(o.touches[0].clientX, o.touches[0].clientY);
+    if (e && e.goster) e.goster();
+  }, { passive: true });
 
   const genis = gunler.filter((d) => sonucu(d) !== "yok").length;
   const son30 = gunler.slice(-30).filter((d) => sonucu(d) === "tut").length;
@@ -574,7 +592,7 @@ function aylar(gunler) {
     m.set(a, x);
   });
   const sonAy = [...m.values()].pop();
-  yaz("ay-alt", `Sütunların üstünde o ayın sonucu yazar. Örneğin ${tarih(sonAy.ilk, { month: "long" })} ayındaki ${sonAy.gun} iş gününün ${ekInde(sonAy.tut)} tahmin tuttu. Kesikli çizgi hedefimiz.`);
+  $("ay-alt").replaceChildren(oge("span", "yalniz-genis", "Sütunların üstünde"), oge("span", "yalniz-dar", "Çubukların yanında"), ` o ayın sonucu yazar. Örneğin ${tarih(sonAy.ilk, { month: "long" })} ayındaki ${sonAy.gun} iş gününün ${ekInde(sonAy.tut)} tahmin tuttu. Kesikli çizgi hedefimiz.`);
   kutu.innerHTML = "";
   const sut = [...m.values()].map((x) => {
     const dolu = oge("i", ""), o = x.tut / x.gun;
@@ -583,7 +601,7 @@ function aylar(gunler) {
     kutu.appendChild(k);
     return [dolu, o];
   });
-  return () => sut.forEach(([d, o], i) => setTimeout(() => { d.style.height = `${100 * o}%`; }, i * 60));
+  return () => sut.forEach(([d, o], i) => setTimeout(() => { d.style.setProperty("--dolu", `${100 * o}%`); }, i * 60));
 }
 
 // Test ve gercek tahmin kartlari ayni bicimde: vade adi, sonuc, hedefi (10'da 8) gosteren cubuk.
@@ -896,6 +914,9 @@ function menu() {
     if (a !== aktif) {
       baglar.forEach((x) => x.classList.toggle("aktif", x === a));
       aktif = a;
+      if (a && nav.scrollWidth > nav.clientWidth) {                 // telefon: menu yana kayar, bulunulan bolum gorunur kalir
+        nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: HAREKET_AZ ? "auto" : "smooth" });
+      }
     }
     yak(aktif);
   };
@@ -957,8 +978,12 @@ async function basla() {
     const k = kahraman(u, gunler);
     let ay = 3;
     seciciKur(document.querySelector("#grafik .secici"), (b) => { ay = Number(b.dataset.ay); grafik(gunler, ay); });
-    let zaman;
-    window.addEventListener("resize", () => { clearTimeout(zaman); zaman = setTimeout(() => grafik(gunler, ay), 150); });
+    let zaman, en = window.innerWidth;                              // telefonda adres cubugu gizlenince de resize gelir: yalnizca genislik onemli
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === en) return;
+      en = window.innerWidth;
+      clearTimeout(zaman); zaman = setTimeout(() => grafik(gunler, ay), 150);
+    });
     hesaplayici(k);
     donemOzeti(gunler);
     gunTablosu(yil, gunler);
