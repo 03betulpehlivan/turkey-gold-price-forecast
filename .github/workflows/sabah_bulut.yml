@@ -134,7 +134,7 @@ jobs:
           PYTHONIOENCODING: utf-8
           HF_HUB_OFFLINE: ${{ steps.hf.outputs.cache-hit == 'true' && '1' || '0' }}
         run: python -m src.tool.site
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
         if: steps.kontrol.outputs.atla != 'evet' && steps.fiyat.outputs.veri != 'yok'
         with:
           path: _site
